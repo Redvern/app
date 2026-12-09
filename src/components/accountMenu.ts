@@ -87,7 +87,7 @@ function open(): void {
   body.dataset.fmAccount = "";
   const list = element("div", "flex flex-col gap-2");
   const head = element("div");
-  const note = element("p", "text-xs text-white/50", "Your session stays saved on this PC. Flackle reloads when you switch.");
+  const note = element("p", "text-xs text-white/50");
   const error = element("p", "text-xs text-red-400");
   error.hidden = true;
   let timer = 0;
