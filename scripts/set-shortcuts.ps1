@@ -10,10 +10,6 @@ $found = 0
 foreach ($folder in $folders) {
     if (-not $folder -or -not (Test-Path $folder)) { continue }
     $plain = Join-Path $folder 'Flackle.lnk'
-    $extra = Join-Path $folder 'Flackle (Vackle).lnk'
-    if (Test-Path $extra) {
-        if (Test-Path $plain) { Remove-Item $extra -Force } else { Move-Item $extra $plain }
-    }
     if (-not (Test-Path $plain)) { continue }
     $shortcut = $shell.CreateShortcut($plain)
     $shortcut.TargetPath = $wscript
