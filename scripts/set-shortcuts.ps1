@@ -37,4 +37,4 @@ if ($startup -and (Test-Path $startup)) {
     $entry.Save()
     Write-Output "Startup $link"
 }
-if ($found -eq 0) { throw 'No Flackle shortcut found. Run dist\Vackle.exe install first.' }
+if ($found -eq 0) { throw 'No Flackle shortcut found. Run the starter once first.' }

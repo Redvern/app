@@ -11,8 +11,8 @@ const sed = join(tmpdir(), "jewckle-installer.sed");
 const output = join(root, "release");
 
 if (process.platform !== "win32") throw new Error("The installer only builds on Windows.");
-const version = JSON.parse(readFileSync(join(dist, "vackle-local.json"), "utf8")).version;
-const files = ["Vackle.exe", "renderer.js", "injector.cjs", "vackle-local.json"];
+const version = JSON.parse(readFileSync(join(dist, "jewckle.json"), "utf8")).version;
+const files = ["jewckle.mjs", "launch.vbs", "renderer.js", "jewckle.json"];
 for (const name of files) {
   if (!existsSync(join(dist, name))) throw new Error(`Missing dist/${name}. Run pnpm build first.`);
 }
@@ -21,12 +21,14 @@ rmSync(stage, { recursive: true, force: true });
 mkdirSync(stage, { recursive: true });
 mkdirSync(output, { recursive: true });
 for (const name of files) copyFileSync(join(dist, name), join(stage, name));
+copyFileSync(process.execPath, join(stage, "node.exe"));
 for (const name of ["install.cmd", "shortcut.ps1"]) {
   const text = readFileSync(join(root, "scripts", "installer", name), "utf8").replace(/\r?\n/g, "\r\n");
   writeFileSync(join(stage, name), text, "utf8");
 }
 
 const target = resolve(output, `Jewckle-Setup-${version}.exe`);
+const names = ["install.cmd", "shortcut.ps1", "node.exe", ...files];
 const content = [
   "[Version]",
   "Class=IEXPRESS",
@@ -53,19 +55,9 @@ const content = [
   "[SourceFiles]",
   `SourceFiles0=${stage}\\`,
   "[SourceFiles0]",
-  "%FILE0%=",
-  "%FILE1%=",
-  "%FILE2%=",
-  "%FILE3%=",
-  "%FILE4%=",
-  "%FILE5%=",
+  ...names.map((_, index) => `%FILE${index}%=`),
   "[Strings]",
-  'FILE0="install.cmd"',
-  'FILE1="shortcut.ps1"',
-  'FILE2="Vackle.exe"',
-  'FILE3="renderer.js"',
-  'FILE4="injector.cjs"',
-  'FILE5="vackle-local.json"',
+  ...names.map((name, index) => `FILE${index}="${name}"`),
   ""
 ].join("\r\n");
 writeFileSync(sed, content, "utf8");
@@ -74,7 +66,7 @@ rmSync(target, { force: true });
 const result = spawnSync(join(process.env.WINDIR ?? "C:\\Windows", "System32", "iexpress.exe"), ["/N", sed, "/Q"], {
   encoding: "utf8",
   windowsHide: true,
-  timeout: 180000
+  timeout: 300000
 });
 if (!existsSync(target)) throw new Error(`iexpress did not make ${target}: ${result.stdout ?? ""}${result.stderr ?? ""}`);
 rmSync(stage, { recursive: true, force: true });

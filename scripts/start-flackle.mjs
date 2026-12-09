@@ -8,10 +8,10 @@ import { appCookies, cookiePayload, deletePayload, listAccounts, readAccount, re
 import { connect, pageTarget } from "./cdp.mjs";
 
 const project = fileURLToPath(new URL("..", import.meta.url));
-const data = join(process.env.LOCALAPPDATA ?? "", "Vackle");
+const data = join(process.env.LOCALAPPDATA ?? "", "Jewckle");
 const dist = join(project, "dist");
-const launcher = join(dist, "Vackle.exe");
-const installed = join(data, "installed", "Vackle.exe");
+const launcher = join(project, "launcher", "jewckle.mjs");
+const installed = join(data, "installed", "jewckle.mjs");
 const log = join(data, "jewckle-launch.log");
 const lock = join(data, "jewckle.pid");
 
@@ -72,15 +72,22 @@ if (isRunning("flackle-desktop.exe")) {
   }
 }
 
-if (isRunning("Vackle.exe")) {
+const previous = (() => {
+  try {
+    return JSON.parse(readFileSync(join(data, "runtime.json"), "utf8"));
+  } catch {
+    return null;
+  }
+})();
+if (previous && alive(Number(previous.launcherPid))) {
   note("An old launcher is open. Closing it.");
-  spawnSync("taskkill", ["/IM", "Vackle.exe", "/F"]);
-  await waitForExit("Vackle.exe", 8000);
+  spawnSync("taskkill", ["/PID", String(previous.launcherPid), "/T", "/F"]);
+  await sleep(1000);
 }
 
 const digest = path => (existsSync(path) ? createHash("sha256").update(readFileSync(path)).digest("hex") : "");
 const changed = digest(join(dist, "renderer.js")) !== digest(join(data, "installed", "renderer.js"));
-const result = spawnSync(launcher, [changed ? "repair" : "install", "--local", dist], { cwd: project, encoding: "utf8", timeout: 180000 });
+const result = spawnSync(process.execPath, [launcher, changed ? "repair" : "install", "--local", dist], { cwd: project, encoding: "utf8", timeout: 180000, windowsHide: true });
 note(`Install exit ${result.status}: ${`${result.stdout ?? ""}${result.stderr ?? ""}`.trim()}`);
 if (result.status !== 0) note("Install did not finish. Starting the installed copy as it is.");
 
@@ -92,7 +99,7 @@ if (!existsSync(installed)) {
   process.exit(1);
 }
 
-const child = spawn(installed, ["launch-hidden"], { cwd: data, detached: true, stdio: "ignore" });
+const child = spawn(process.execPath, [installed, "launch-hidden"], { cwd: data, detached: true, stdio: "ignore", windowsHide: true });
 child.unref();
 note(`Started the launcher (pid ${child.pid}).`);
 const launcherPid = child.pid;

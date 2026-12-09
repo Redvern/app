@@ -1,8 +1,9 @@
 $ErrorActionPreference = 'Stop'
-$data = Join-Path $env:LOCALAPPDATA 'Vackle'
-$launcher = Join-Path $data 'installed\Vackle.exe'
+$data = Join-Path $env:LOCALAPPDATA 'Jewckle'
+$vbs = Join-Path $data 'installed\launch.vbs'
+$wscript = Join-Path $env:WINDIR 'System32\wscript.exe'
 $flackle = Join-Path $env:LOCALAPPDATA 'Flackle\flackle-desktop.exe'
-if (-not (Test-Path $launcher)) { throw "Missing $launcher" }
+if (-not (Test-Path $vbs)) { throw "Missing $vbs" }
 
 $shell = New-Object -ComObject WScript.Shell
 $folders = @([Environment]::GetFolderPath('Desktop'), (Join-Path $env:USERPROFILE 'OneDrive\Desktop'), [Environment]::GetFolderPath('Programs'))
@@ -13,8 +14,8 @@ foreach ($folder in $folders) {
     if (-not $folder -or -not (Test-Path $folder)) { continue }
     $link = Join-Path $folder 'Flackle.lnk'
     $shortcut = $shell.CreateShortcut($link)
-    $shortcut.TargetPath = $launcher
-    $shortcut.Arguments = 'launch-hidden'
+    $shortcut.TargetPath = $wscript
+    $shortcut.Arguments = '"' + $vbs + '"'
     $shortcut.WorkingDirectory = $data
     if (Test-Path $flackle) { $shortcut.IconLocation = "$flackle,0" }
     $shortcut.Description = 'Flackle with Jewckle'
