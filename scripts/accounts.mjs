@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
+import { open, seal } from "./secrets.mjs";
 
 export function accountsDirectory(data) {
   const directory = join(data, "accounts");
@@ -9,18 +10,32 @@ export function accountsDirectory(data) {
 
 const file = (data, id) => join(accountsDirectory(data), `${id.replace(/[^a-zA-Z0-9_-]/g, "")}.json`);
 
-export function readAccount(data, id) {
-  const path = file(data, id);
-  if (!existsSync(path)) return null;
+function parse(data, path) {
   try {
-    return JSON.parse(readFileSync(path, "utf8"));
+    const raw = JSON.parse(readFileSync(path, "utf8"));
+    if (raw?.v === 1) return open(raw, data);
+    return raw;
   } catch {
     return null;
   }
 }
 
+export function readAccount(data, id) {
+  const path = file(data, id);
+  if (!existsSync(path)) return null;
+  const account = parse(data, path);
+  return account?.id ? account : null;
+}
+
 export function saveAccount(data, account) {
-  writeFileSync(file(data, account.id), JSON.stringify(account), { mode: 0o600 });
+  const path = file(data, account.id);
+  const sealed = seal(account, data);
+  if (sealed) {
+    writeFileSync(path, JSON.stringify(sealed), { mode: 0o600 });
+    return;
+  }
+  if (existsSync(path)) return;
+  writeFileSync(path, JSON.stringify(account), { mode: 0o600 });
 }
 
 export function removeAccount(data, id) {
@@ -34,10 +49,11 @@ export function listAccounts(data) {
   const accounts = [];
   for (const name of readdirSync(directory)) {
     if (!name.endsWith(".json")) continue;
-    try {
-      const account = JSON.parse(readFileSync(join(directory, name), "utf8"));
-      if (account?.id) accounts.push(account);
-    } catch {}
+    const path = join(directory, name);
+    const account = parse(data, path);
+    if (!account?.id) continue;
+    accounts.push(account);
+    if (account.cookies) saveAccount(data, account);
   }
   return accounts.sort((a, b) => (a.username ?? "").localeCompare(b.username ?? ""));
 }

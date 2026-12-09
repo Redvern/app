@@ -386,3 +386,12 @@
 .fm-modal:has([data-fm-account]) button:focus:not(:focus-visible) { outline: none; }
 .fm-modal:has([data-fm-account]) button:focus-visible { outline: 2px solid var(--vk-focus); outline-offset: 2px; }
 .fm-modal:has([data-fm-account]) .fm-account-row:focus, .fm-modal:has([data-fm-account]) .fm-account-row:focus-visible { outline: none; }
+.fm-account-row { transition: background-color .15s ease; }
+.fm-account-row:hover { background: rgb(255 255 255 / .09); }
+.fm-account-row[data-current] { background: rgb(255 255 255 / .04); }
+.fm-account-row[data-current]:hover { background: rgb(255 255 255 / .04); }
+.fm-account-remove:hover { color: #fff; background: rgb(255 255 255 / .12); }
+.fm-account-remove:focus-visible { outline: 2px solid var(--vk-focus); outline-offset: 1px; }
+.fm-account-confirm { background: var(--ui-text-danger, #ef5252); }
+.fm-account-confirm:hover { filter: brightness(1.1); }
+.fm-account-confirm:focus-visible { outline: 2px solid var(--vk-focus); outline-offset: 2px; }

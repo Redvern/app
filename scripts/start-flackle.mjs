@@ -1,10 +1,10 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { appCookies, cookiePayload, deletePayload, listAccounts, readAccount, saveAccount } from "./accounts.mjs";
+import { appCookies, cookiePayload, deletePayload, listAccounts, readAccount, removeAccount, saveAccount } from "./accounts.mjs";
 import { connect, pageTarget } from "./cdp.mjs";
 
 const project = fileURLToPath(new URL("..", import.meta.url));
@@ -17,6 +17,9 @@ const lock = join(data, "jewckle.pid");
 
 mkdirSync(data, { recursive: true });
 const note = message => {
+  try {
+    if (existsSync(log) && statSync(log).size > 1_000_000) renameSync(log, join(data, "jewckle-launch.old.log"));
+  } catch {}
   try {
     appendFileSync(log, `[${new Date().toISOString()}] ${message}\n`);
   } catch {}
@@ -132,6 +135,18 @@ let savedId = "";
 let savedAt = 0;
 let quietUntil = 0;
 let published = "";
+let beatAt = 0;
+
+async function waitReady(timeout) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    try {
+      if (await cdp.value(`Boolean(window.__VACKLE__?.ready)`)) return true;
+    } catch {}
+    await sleep(200);
+  }
+  return false;
+}
 
 while (alive(launcherPid)) {
   try {
@@ -188,25 +203,43 @@ while (alive(launcherPid)) {
         } else if (request.action === "add") {
           await applyCookies(cdp, null);
           note("Cleared the session so a new account can sign in.");
+        } else if (request.action === "remove" && request.id) {
+          removeAccount(data, String(request.id));
+          note(`Removed the saved session for ${request.id}.`);
+          await cdp.value(`localStorage.setItem("fm-account-result", ${JSON.stringify("removed")})`);
         } else if (request.id) {
           const target = readAccount(data, String(request.id));
           if (target) {
             await applyCookies(cdp, target);
             note(`Restored the session for ${target.username || target.id}.`);
           } else {
-            await cdp.value(`localStorage.setItem("fm-account-result", ${JSON.stringify(JSON.stringify("missing"))})`);
+            await cdp.value(`localStorage.setItem("fm-account-result", ${JSON.stringify("missing")})`);
           }
         }
       } catch (error) {
         note(`Switch failed: ${error instanceof Error ? error.message : String(error)}`);
-        await cdp.value(`localStorage.setItem("fm-account-result", ${JSON.stringify(JSON.stringify("failed"))})`);
+        await cdp.value(`localStorage.setItem("fm-account-result", ${JSON.stringify("failed")})`);
       }
       await cdp.value(`localStorage.removeItem("fm-account-request")`);
-      quietUntil = Date.now() + 4000;
       savedId = "";
       savedAt = 0;
+      if (request.action === "remove") {
+        const list = listAccounts(data).map(account => ({
+          id: account.id,
+          username: account.username,
+          displayName: account.displayName,
+          avatar: account.avatar,
+          current: account.id === me?.id
+        }));
+        const encoded = JSON.stringify(list);
+        await cdp.value(`localStorage.setItem("fm-accounts", ${JSON.stringify(encoded)})`);
+        published = encoded;
+        quietUntil = Date.now() + 800;
+        continue;
+      }
       await cdp.send("Page.reload");
-      await sleep(4000);
+      await waitReady(15000);
+      quietUntil = Date.now() + 1200;
       continue;
     }
 
@@ -225,12 +258,17 @@ while (alive(launcherPid)) {
       username: account.username,
       displayName: account.displayName,
       avatar: account.avatar,
+      updatedAt: account.updatedAt ?? "",
       current: account.id === me?.id
     }));
     const encoded = JSON.stringify(list);
     if (encoded !== published) {
       await cdp.value(`localStorage.setItem("fm-accounts", ${JSON.stringify(encoded)})`);
       published = encoded;
+    }
+    if (Date.now() - beatAt > 5000) {
+      await cdp.value(`localStorage.setItem("fm-starter", ${JSON.stringify(JSON.stringify({ at: Date.now() }))})`);
+      beatAt = Date.now();
     }
   } catch (error) {
     note(`Watcher: ${error instanceof Error ? error.message : String(error)}`);

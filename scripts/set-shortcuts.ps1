@@ -25,4 +25,16 @@ foreach ($folder in $folders) {
     $found++
     Write-Output "Updated $plain"
 }
+$startup = [Environment]::GetFolderPath('Startup')
+if ($startup -and (Test-Path $startup)) {
+    $link = Join-Path $startup 'Jewckle.lnk'
+    $entry = $shell.CreateShortcut($link)
+    $entry.TargetPath = $wscript
+    $entry.Arguments = '"' + $vbs + '"'
+    $entry.WorkingDirectory = $root
+    if (Test-Path $icon) { $entry.IconLocation = "$icon,0" }
+    $entry.Description = 'Start Flackle with Jewckle'
+    $entry.Save()
+    Write-Output "Startup $link"
+}
 if ($found -eq 0) { throw 'No Flackle shortcut found. Run dist\Vackle.exe install first.' }
