@@ -12,7 +12,7 @@ const output = join(root, "release");
 
 if (process.platform !== "win32") throw new Error("The installer only builds on Windows.");
 const version = JSON.parse(readFileSync(join(dist, "jewckle.json"), "utf8")).version;
-const files = ["jewckle.mjs", "launch.vbs", "renderer.js", "jewckle.json"];
+const files = ["jewckle.mjs", "launch.vbs", "focus.ps1", "renderer.js", "jewckle.json"];
 for (const name of files) {
   if (!existsSync(join(dist, name))) throw new Error(`Missing dist/${name}. Run pnpm build first.`);
 }

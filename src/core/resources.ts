@@ -23,7 +23,7 @@ export class Resources implements ResourceScope {
     await this.bridge.motion(true);
   }
   async branding(videoId: string): Promise<Branding> {
-    if (!this.bridge.branding) throw new Error("DeArrow lookups are unavailable; run Jewckle.exe and choose Repair");
+    if (!this.bridge.branding) throw new Error("DeArrow lookups are not available in this launcher");
     if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) throw new Error("Invalid YouTube video ID");
     const result = (await this.bridge.branding(videoId)) as Partial<Branding> | null;
     return {
@@ -32,11 +32,11 @@ export class Resources implements ResourceScope {
     };
   }
   async openUri(uri: string): Promise<void> {
-    if (!this.bridge.openUri) throw new Error("Opening apps is unavailable; run Jewckle.exe and choose Repair");
+    if (!this.bridge.openUri) throw new Error("Opening apps is not available in this launcher");
     await this.bridge.openUri(uri);
   }
   async translate(text: string, from: string, to: string): Promise<Translation> {
-    if (!this.bridge.translate) throw new Error("Translation is unavailable; run Jewckle.exe and choose Repair");
+    if (!this.bridge.translate) throw new Error("Translation is not available in this launcher");
     const result = (await this.bridge.translate({
       text,
       from,

@@ -56,6 +56,19 @@ if (!existsSync(launcher)) {
 
 const isRunning = name => (spawnSync("tasklist", ["/FI", `IMAGENAME eq ${name}`, "/NH"], { encoding: "utf8" }).stdout ?? "").toLowerCase().includes(name.toLowerCase());
 
+const running = (() => {
+  try {
+    return JSON.parse(readFileSync(join(data, "runtime.json"), "utf8"));
+  } catch {
+    return null;
+  }
+})();
+if (running && alive(Number(running.launcherPid)) && isRunning("flackle-desktop.exe")) {
+  note("Jewckle is already open. Bringing it forward.");
+  spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(project, "launcher", "focus.ps1")], { windowsHide: true });
+  process.exit(0);
+}
+
 async function waitForExit(name, timeout) {
   const deadline = Date.now() + timeout;
   while (isRunning(name) && Date.now() < deadline) await sleep(250);

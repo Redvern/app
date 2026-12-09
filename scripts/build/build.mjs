@@ -9,7 +9,7 @@ await buildOrWatchAll([{
 }]);
 if (IS_WATCH) console.info("Watching sources. Run pnpm inject and relaunch Flackle to load rebuilt bundles.");else {
   const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
-  for (const name of ["jewckle.mjs", "launch.vbs"]) {
+  for (const name of ["jewckle.mjs", "launch.vbs", "focus.ps1"]) {
     const from = `launcher/${name}`;
     if (!existsSync(from)) throw new Error(`Missing ${from}.`);
     await copyFile(from, `dist/${name}`);

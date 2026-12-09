@@ -16,6 +16,13 @@ few extra bits.
 
 head over to the releases section, where you should see a .exe file which does all the installing for you.
 
+## launcher
+
+the launcher starts flackle with jewckle and keeps it alive. the installer puts it in
+`%LOCALAPPDATA%\Jewckle`. if the shortcut ever plays up, run `Jewckle.cmd` from this folder and it
+starts the app, or brings the open window back to the front. whats going on goes in
+`%LOCALAPPDATA%\Jewckle\launcher.log`.
+
 ## accounts
 
 click your avatar bottom left, then "switch account". it sits under "copy user id". pick a saved
