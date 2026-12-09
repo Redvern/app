@@ -238,12 +238,9 @@ export function createToolbox(manager: PluginManager, store: SettingsStore, cust
     const enabled = states.filter(state => state.active).length;
     const saved = store.value;
     const header = element("div", "fm-menu-header");
-    const wordmark = element("span", "fm-menu-wordmark");
+    const wordmark = element("span", "fm-menu-wordmark", "Jewckle");
     wordmark.setAttribute("role", "img");
     wordmark.setAttribute("aria-label", "Jewckle");
-    const rest = element("span", "", "ackle");
-    rest.setAttribute("aria-hidden", "true");
-    wordmark.append(brandGlyph(), rest);
     header.append(wordmark, ...(version ? [element("span", "fm-menu-version", `v${version}`)] : []));
     menu.append(header);
     heading(menu, "Customize");
