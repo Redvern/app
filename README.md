@@ -3,6 +3,9 @@
 a mod for the flackle desktop app. it adds a settings panel, plugins, themes, quickcss and a
 few extra bits.
 
+> [!WARNING]
+> The compact theme does not currently work that well, use with cautioun,
+
 ## whats in it
 
 - plugins: drop a folder in `src/plugins` with an `index.ts` and it shows up. see
