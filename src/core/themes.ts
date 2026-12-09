@@ -1,10 +1,30 @@
 import type { Bridge } from "../api/types";
 import type { SettingsStore } from "../settings/settingsStore";
 import modTheme from "../themes/modTheme.css";
+import midnight from "../themes/midnight.css";
+import forest from "../themes/forest.css";
+import rose from "../themes/rose.css";
+import sand from "../themes/sand.css";
 export const presets = [{
   id: "preset-liquid-glass",
   name: "Liquid Glass",
   css: modTheme
+}, {
+  id: "preset-midnight",
+  name: "Midnight",
+  css: midnight
+}, {
+  id: "preset-forest",
+  name: "Forest",
+  css: forest
+}, {
+  id: "preset-rose",
+  name: "Rose",
+  css: rose
+}, {
+  id: "preset-sand",
+  name: "Sand",
+  css: sand
 }];
 export class Themes {
   constructor(private readonly store: SettingsStore, private readonly bridge: Bridge) {}

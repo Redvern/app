@@ -51,5 +51,5 @@ plugin runs inside the Flackle page, so it has the same access as the page itsel
 
 ```bash
 pnpm testTsc   # type check
-pnpm build     # data/renderer build (needs the Vackle Installer repo, see README)
+pnpm build     # data/renderer build (needs the launcher exe, see README)
 ```

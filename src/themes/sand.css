@@ -1,0 +1,53 @@
+:root {
+    --ui-layer-rail: #14110c !important;
+    --ui-layer-frame: #17130d !important;
+    --ui-layer-shell: #1f1a13 !important;
+    --ui-layer-content: #1c1711 !important;
+    --ui-layer-raised: #272017 !important;
+    --ui-layer-nested: #32281d !important;
+    --ui-layer-bar: #29211a !important;
+    --ui-layer-chip: #372c21 !important;
+    --ui-layer-bar-elevated: #47392b !important;
+    --ui-chrome-border: rgba(255, 255, 255, .07) !important;
+    --ui-layer-modal-footer: #221c14 !important;
+    --ui-layer-modal-choice-hover: #32281d !important;
+    --ui-layer-tooltip-elevated: #32281d !important;
+    --stats-chrome-bg: #1f1a13 !important;
+    --ui-text-primary: rgba(248, 238, 222, .92) !important;
+    --ui-text-secondary: rgba(227, 208, 180, .66) !important;
+    --ui-text-muted: rgba(219, 199, 170, .5) !important;
+    --ui-text-faint: rgba(213, 192, 162, .32) !important;
+    --ui-text-placeholder: rgba(213, 192, 162, .32) !important;
+    --ui-text-subtle: rgba(219, 199, 170, .44) !important;
+    --ui-text-accent: #e9b872 !important;
+    --ui-accent-hover: #f6cd90 !important;
+    --ui-text-link: #e8b877 !important;
+    --ui-text-mention: #f0c88c !important;
+    --ui-text-danger: #e07a5f !important;
+    --ui-danger-bg: rgba(224, 122, 95, .16) !important;
+    --ui-text-success: #9ccf80 !important;
+    --ui-text-warning: #f2c46b !important;
+    --v2-button-brand-bg: #b9814a !important;
+    --v2-button-primary-bg: #b9814a !important;
+    --v2-button-secondary-bg: #372c21 !important;
+    --v2-switch-track-on: #b9814a !important;
+    --v2-switch-track-off: #47392b !important;
+    --v2-input-focus-ring: rgba(233, 184, 114, .4);
+}
+
+html, body {
+    background: #110e0a !important;
+}
+
+.bg-ui-accent {
+    background-color: #b9814a !important;
+    color: #fff !important;
+}
+
+.hover\:bg-ui-accent-hover:hover {
+    background-color: #cb9257 !important;
+}
+
+::selection {
+    background: rgba(233, 184, 114, .3);
+}
