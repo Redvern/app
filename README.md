@@ -21,7 +21,7 @@ head over to the releases section, where you should see a .exe file which does a
 click your avatar bottom left, then "switch account". it sits under "copy user id". pick a saved
 account, or hit "add account" to sign in to a new one. you stay signed in to the others.
 
-the starter saves each session in `%LOCALAPPDATA%\Jewckle\accounts`. thats real login cookies, so
+the starter saves each session in `%LOCALAPPDATA%\Vackle\accounts`. thats real login cookies, so
 keep the pc to yourself.
 
 ## notes
