@@ -1,5 +1,5 @@
 import { bootstrap } from "./bootstrap";
-const config = window.__VACKLE_CONFIG__;
+const config = window.__JEWCKLE_CONFIG__;
 if (config && location.origin === "https://flackle.com" && window.__TAURI_INTERNALS__ && window.top === window) bootstrap(config, request => {
   const binding: unknown = Reflect.get(window, config.binding);
   if (typeof binding !== "function") throw new Error("Jewckle native bridge is unavailable");

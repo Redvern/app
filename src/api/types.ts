@@ -181,8 +181,8 @@ export interface PluginStatus {
 }
 declare global {
   interface Window {
-    __VACKLE_CONFIG__?: BootstrapConfig;
-    __VACKLE__?: RuntimeHandle;
+    __JEWCKLE_CONFIG__?: BootstrapConfig;
+    __JEWCKLE__?: RuntimeHandle;
     __TAURI_INTERNALS__?: unknown;
   }
 }

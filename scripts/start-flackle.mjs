@@ -148,7 +148,7 @@ async function waitReady(timeout) {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
     try {
-      if (await cdp.value(`Boolean(window.__VACKLE__?.ready)`)) return true;
+      if (await cdp.value(`Boolean(window.__JEWCKLE__?.ready)`)) return true;
     } catch {}
     await sleep(200);
   }
@@ -193,7 +193,7 @@ while (alive(launcherPid)) {
       me = null;
     }
 
-    const ready = await cdp.value(`Boolean(window.__VACKLE__?.ready)`);
+    const ready = await cdp.value(`Boolean(window.__JEWCKLE__?.ready)`);
 
     if (request && Date.now() >= quietUntil) {
       if (me) {

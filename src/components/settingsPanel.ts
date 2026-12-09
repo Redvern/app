@@ -53,7 +53,7 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
     origin: location.origin,
     plugins: manager.status(),
     commands: extensions.commands.count,
-    performance: window.__VACKLE__?.metrics(),
+    performance: window.__JEWCKLE__?.metrics(),
     themes: store.value.themes.map(theme => ({
       name: theme.name,
       enabled: theme.enabled
@@ -112,7 +112,7 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
       const actions = element("div", "fm-actions");
       actions.append(copy, button("Command palette", () => extensions.commands.open(), "fm-ghost", "commands"));
       const states = manager.status();
-      const metrics = window.__VACKLE__?.metrics();
+      const metrics = window.__JEWCKLE__?.metrics();
       const values: [string, string][] = [["Jewckle", config.version], ["Flackle", config.hostVersion], ["Runtime", runtime], ["Origin", location.origin], ["Startup", metrics?.startupMs == null ? "—" : `${metrics.startupMs.toFixed(1)} ms`], ["Plugins", `${states.filter(state => state.active).length} active of ${states.length}`], ["Commands", String(extensions.commands.count)], ["Themes", `${store.value.themes.filter(theme => theme.enabled).length} active of ${store.value.themes.length}`], ["DOM observer", metrics?.dom ? `${metrics.dom.batches} batches · ${metrics.dom.queries} queries · ${metrics.dom.attachments} attachments` : "—"]];
       const list = element("dl", "fm-facts");
       for (const [label, value] of values) list.append(element("dt", "", label), element("dd", "", value));

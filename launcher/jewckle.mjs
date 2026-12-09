@@ -196,7 +196,7 @@ async function launch(hidden) {
   async function onLoad() {
     try {
       if (!state.config) return;
-      await client.send("Runtime.evaluate", { expression: `window.__VACKLE_CONFIG__ = ${JSON.stringify(state.config)};` });
+      await client.send("Runtime.evaluate", { expression: `window.__JEWCKLE_CONFIG__ = ${JSON.stringify(state.config)};` });
       await client.send("Runtime.evaluate", { expression: source, awaitPromise: false });
       state.injected = true;
       log("Injected the renderer.");
@@ -220,7 +220,7 @@ async function launch(hidden) {
     } catch (failure) {
       error = failure instanceof Error ? failure.message : String(failure);
     }
-    const reply = `window.__VACKLE__?.resolve(${request.id}, ${JSON.stringify(error)}, ${JSON.stringify(result ?? null)});`;
+    const reply = `window.__JEWCKLE__?.resolve(${request.id}, ${JSON.stringify(error)}, ${JSON.stringify(result ?? null)});`;
     try {
       await client.send("Runtime.evaluate", { expression: reply });
     } catch {}

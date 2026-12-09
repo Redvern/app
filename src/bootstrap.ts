@@ -16,7 +16,7 @@ export function bootstrap(config: BootstrapConfig, send: (request: {
   method: string;
   payload: unknown;
 }) => void, connect: (call: Call) => Bridge): void {
-  if (window.__VACKLE__) return;
+  if (window.__JEWCKLE__) return;
   const startedAt = performance.now();
   let startupMs: number | null = null;
   let sequence = 0;
@@ -106,11 +106,11 @@ export function bootstrap(config: BootstrapConfig, send: (request: {
         request.reject(new Error("Jewckle stopped"));
       }
       pending.clear();
-      delete window.__VACKLE__;
-      delete window.__VACKLE_CONFIG__;
+      delete window.__JEWCKLE__;
+      delete window.__JEWCKLE_CONFIG__;
     }
   };
-  window.__VACKLE__ = handle;
+  window.__JEWCKLE__ = handle;
   const pagehide = (): void => {
     handle.ready = false;
     void handle.shutdown().catch(error => log("core", "Shutdown failed", error));
