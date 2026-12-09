@@ -13,17 +13,17 @@ const file = (data, id) => join(accountsDirectory(data), `${id.replace(/[^a-zA-Z
 function parse(data, path) {
   try {
     const raw = JSON.parse(readFileSync(path, "utf8"));
-    if (raw?.v === 1) return open(raw, data);
-    return raw;
+    if (raw?.v === 1) return { account: open(raw, data), plain: false };
+    return { account: raw, plain: true };
   } catch {
-    return null;
+    return { account: null, plain: false };
   }
 }
 
 export function readAccount(data, id) {
   const path = file(data, id);
   if (!existsSync(path)) return null;
-  const account = parse(data, path);
+  const { account } = parse(data, path);
   return account?.id ? account : null;
 }
 
@@ -50,10 +50,10 @@ export function listAccounts(data) {
   for (const name of readdirSync(directory)) {
     if (!name.endsWith(".json")) continue;
     const path = join(directory, name);
-    const account = parse(data, path);
+    const { account, plain } = parse(data, path);
     if (!account?.id) continue;
     accounts.push(account);
-    if (account.cookies) saveAccount(data, account);
+    if (plain) saveAccount(data, account);
   }
   return accounts.sort((a, b) => (a.username ?? "").localeCompare(b.username ?? ""));
 }
