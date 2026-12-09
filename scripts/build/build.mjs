@@ -11,8 +11,8 @@ await buildOrWatchAll([{
 }]);
 if (IS_WATCH) console.info("Watching sources. Run pnpm inject and relaunch Flackle to load rebuilt bundles.");else {
   const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
-  const launcher = process.env.FM_LAUNCHER ?? (existsSync("../Vackle Installer/bin/Release/net472/Vackle.exe") ? "../Vackle Installer/bin/Release/net472/Vackle.exe" : "dist/Vackle.exe");
-  if (!existsSync(launcher)) throw new Error(`No launcher exe found. Set FM_LAUNCHER to it, or put it at ../Vackle Installer/bin/Release/net472/Vackle.exe.`);
+  const launcher = process.env.FM_LAUNCHER ?? "dist/Vackle.exe";
+  if (!existsSync(launcher)) throw new Error(`No launcher exe found. Set FM_LAUNCHER to it, or put one at dist/Vackle.exe.`);
   if (resolve(launcher) !== resolve("dist/Vackle.exe")) await copyFile(launcher, "dist/Vackle.exe");
   await writeFile("dist/injector.cjs", "throw new Error(\"Start Flackle with the Jewckle shortcut.\");\n");
   const smoke = spawnSync("dist/Vackle.exe", ["build-smoke-test"], {
