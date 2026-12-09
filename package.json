@@ -13,7 +13,7 @@
     "start": "node scripts/start-flackle.mjs",
     "shortcuts": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/set-shortcuts.ps1",
     "inject": "node scripts/runInstaller.mjs install",
-    "installer": "node scripts/buildInstaller.mjs",
+    "installer": "node scripts/build/buildInstaller.mjs",
     "uninject": "node scripts/runInstaller.mjs uninstall",
     "test": "pnpm testTsc && esbuild \"tests/*.test.ts\" --bundle --outdir=.test-build --platform=node --format=esm --target=node22 --packages=external --loader:.png=dataurl --loader:.css=text --log-level=warning && node --test \".test-build/*.test.js\"",
     "testTsc": "tsc --noEmit"

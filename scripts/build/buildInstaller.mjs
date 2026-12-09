@@ -21,7 +21,10 @@ rmSync(stage, { recursive: true, force: true });
 mkdirSync(stage, { recursive: true });
 mkdirSync(output, { recursive: true });
 for (const name of files) copyFileSync(join(dist, name), join(stage, name));
-for (const name of ["install.cmd", "shortcut.ps1"]) copyFileSync(join(root, "scripts", "installer", name), join(stage, name));
+for (const name of ["install.cmd", "shortcut.ps1"]) {
+  const text = readFileSync(join(root, "scripts", "installer", name), "utf8").replace(/\r?\n/g, "\r\n");
+  writeFileSync(join(stage, name), text, "utf8");
+}
 
 const target = resolve(output, `Jewckle-Setup-${version}.exe`);
 const content = [
