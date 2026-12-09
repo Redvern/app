@@ -5,6 +5,7 @@ import midnight from "../themes/midnight.css";
 import forest from "../themes/forest.css";
 import rose from "../themes/rose.css";
 import sand from "../themes/sand.css";
+import compact from "../themes/compact.css";
 export const presets = [{
   id: "preset-liquid-glass",
   name: "Liquid Glass",
@@ -25,6 +26,10 @@ export const presets = [{
   id: "preset-sand",
   name: "Sand",
   css: sand
+}, {
+  id: "preset-compact",
+  name: "Compact",
+  css: compact
 }];
 export class Themes {
   constructor(private readonly store: SettingsStore, private readonly bridge: Bridge) {}

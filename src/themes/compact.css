@@ -1,0 +1,32 @@
+/* compact: no avatars, no names, no times, just the messages */
+
+[data-message-id] button[data-user-card-trigger] {
+    display: none !important;
+}
+
+[data-message-id] .flex.flex-col > .flex.min-w-0 {
+    display: none !important;
+}
+
+[data-message-id] .flex.items-start.gap-3 {
+    gap: 0 !important;
+    padding-left: 2px !important;
+}
+
+[data-message-id] {
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+    margin-top: 0 !important;
+}
+
+[data-message-id] p {
+    line-height: 1.35 !important;
+}
+
+[class*="message-list-scroll"] .pr-4.pt-4.pb-4 {
+    padding-top: 4px !important;
+}
+
+[data-message-id] button.group\/reply {
+    margin-bottom: 0 !important;
+}
