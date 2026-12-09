@@ -1,0 +1,2 @@
+const allowed = [/^spotify:(track|album|artist|playlist|user|episode|show):[A-Za-z0-9]{1,64}$/, /^steam:\/\/openurl\/https:\/\/(store\.steampowered\.com|steamcommunity\.com)\/[A-Za-z0-9\-._~/?=&%#+]{0,400}$/, /^com\.epicgames\.launcher:\/\/store\/p\/[A-Za-z0-9-]{1,100}$/, /^tidal:\/\/(track|album|artist|playlist|mix|video)\/[A-Za-z0-9-]{1,64}$/];
+export const isAppUri = (uri: string): boolean => allowed.some(pattern => pattern.test(uri));

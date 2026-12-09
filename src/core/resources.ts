@@ -1,0 +1,72 @@
+import type { Branding, Bridge, ResourceScope, Translation } from "../api/types";
+import { log } from "../utils/logger";
+export class Resources implements ResourceScope {
+  private cleanups: (() => void | Promise<void>)[] = [];
+  private disposed = false;
+  constructor(private readonly id: string, private readonly bridge: Bridge) {}
+  add(cleanup: () => void | Promise<void>): void {
+    if (this.disposed) throw new Error("Resource scope is already disposed");
+    this.cleanups.push(cleanup);
+  }
+  listen(target: EventTarget, event: string, listener: EventListener): void {
+    this.add(() => target.removeEventListener(event, listener));
+    target.addEventListener(event, listener);
+  }
+  async style(text: string): Promise<void> {
+    const id = `${this.id}-${this.cleanups.length}`;
+    this.add(() => this.bridge.style(id, ""));
+    await this.bridge.style(id, text);
+  }
+  async reduceMotion(): Promise<void> {
+    if (!this.bridge.motion) throw new Error("Motion emulation is unavailable");
+    this.add(() => this.bridge.motion?.(false));
+    await this.bridge.motion(true);
+  }
+  async branding(videoId: string): Promise<Branding> {
+    if (!this.bridge.branding) throw new Error("DeArrow lookups are unavailable; run Jewckle.exe and choose Repair");
+    if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) throw new Error("Invalid YouTube video ID");
+    const result = (await this.bridge.branding(videoId)) as Partial<Branding> | null;
+    return {
+      title: typeof result?.title === "string" ? result.title : null,
+      thumbnail: typeof result?.thumbnail === "number" && Number.isFinite(result.thumbnail) && result.thumbnail >= 0 ? result.thumbnail : null
+    };
+  }
+  async openUri(uri: string): Promise<void> {
+    if (!this.bridge.openUri) throw new Error("Opening apps is unavailable; run Jewckle.exe and choose Repair");
+    await this.bridge.openUri(uri);
+  }
+  async translate(text: string, from: string, to: string): Promise<Translation> {
+    if (!this.bridge.translate) throw new Error("Translation is unavailable; run Jewckle.exe and choose Repair");
+    const result = (await this.bridge.translate({
+      text,
+      from,
+      to
+    })) as Partial<Translation> | null;
+    if (typeof result?.text !== "string" || typeof result.sourceLanguage !== "string") throw new Error("Translation failed");
+    return {
+      sourceLanguage: result.sourceLanguage,
+      text: result.text
+    };
+  }
+  async image(url: string): Promise<Blob> {
+    const result = (await this.bridge.fetchImage?.(url)) as {
+      type?: unknown;
+      data?: unknown;
+    } | null | undefined;
+    if (typeof result?.type !== "string" || typeof result.data !== "string") throw new Error("Could not download the image");
+    return new Blob([Uint8Array.from(atob(result.data), char => char.charCodeAt(0))], {
+      type: result.type
+    });
+  }
+  async dispose(): Promise<void> {
+    this.disposed = true;
+    for (const cleanup of this.cleanups.reverse()) {
+      try {
+        await cleanup();
+      } catch (error) {
+        log(this.id, "Cleanup failed", error);
+      }
+    }
+    this.cleanups = [];
+  }
+}
