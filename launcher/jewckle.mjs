@@ -314,13 +314,38 @@ function find(name) {
   return null;
 }
 
-function install(payload) {
+function stopHost() {
+  const pid = watcherPid();
+  if (pid && alive(pid)) {
+    spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, timeout: 15000 });
+    log(`Stopped the old background host (pid ${pid}).`);
+  }
+  rmSync(watchPidFile, { force: true });
+}
+
+async function waitForHostLock(deadline) {
+  while (Date.now() < deadline) {
+    const server = await claimHost();
+    if (server) {
+      await new Promise(resolve => server.close(resolve));
+      return true;
+    }
+    await sleep(150);
+  }
+  return false;
+}
+
+async function install(payload) {
   const source = payload ?? join(launcherDir, "..", "dist");
   const renderer = join(source, "renderer.js");
   if (!existsSync(flackleExe)) fail("Flackle is not installed. Install the Flackle desktop app first.");
   if (!existsSync(renderer)) fail(`Missing ${renderer}.`);
   const manifestFile = join(source, "jewckle.json");
   const info = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : { version: "1.0.0" };
+  // An upgrade has to stop the old host first. If it keeps running, the new
+  // files sit on disk while the old code stays in memory.
+  stopHost();
+  if (!(await waitForHostLock(Date.now() + 10000))) log("The old background host did not stop in time, so the new one starts when the port is free.");
   mkdirSync(installed, { recursive: true });
   copyFileSync(renderer, join(installed, "renderer.js"));
   for (const name of ["jewckle.mjs", "launch.vbs", "watch.vbs", "focus.ps1", "accounts.mjs", "secrets.mjs", "dpapi.ps1"]) {
@@ -367,9 +392,19 @@ function startHost() {
   return child.pid;
 }
 
-function ensureWatcher() {
+// A live pid can belong to another process after Windows reuses it. The host
+// is real only when it holds the lock port.
+async function hostAlive() {
   const pid = watcherPid();
-  if (pid && alive(pid)) return pid;
+  if (!pid || !alive(pid)) return false;
+  const server = await claimHost();
+  if (!server) return true;
+  await new Promise(resolve => server.close(resolve));
+  return false;
+}
+
+async function ensureWatcher() {
+  if (await hostAlive()) return watcherPid();
   const child = spawn(process.execPath, [self, "watch-hidden"], { cwd: data, detached: true, stdio: "ignore", windowsHide: true });
   child.unref();
   log(`Started the background host (pid ${child.pid}).`);
@@ -839,7 +874,7 @@ async function launch(hidden, force) {
   if (!existsSync(join(installed, "renderer.js"))) fail("Jewckle is not installed. Run the installer again.");
   if (!existsSync(flackleExe)) fail("Flackle is not installed. Install the Flackle desktop app first.");
   hostArguments(true);
-  ensureWatcher();
+  await ensureWatcher();
   if (appRunning()) {
     if (!force) {
       const open = await waitForTarget(Date.now() + 2500, 250);
@@ -873,7 +908,7 @@ const payload = payloadIndex >= 0 ? argv[payloadIndex + 1] : undefined;
 const hidden = command === "launch-hidden";
 const force = argv.includes("--restart") || argv.includes("--force");
 
-if (command === "install" || command === "repair") install(payload);
+if (command === "install" || command === "repair") await install(payload);
 else if (command === "uninstall") uninstall();
 else if (command === "watch" || command === "watch-hidden") await watch();
 else if (command === "launch" || command === "launch-hidden") await launch(hidden, force);
