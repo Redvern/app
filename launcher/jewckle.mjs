@@ -268,7 +268,8 @@ function makeStartupLink(vbs) {
     ""
   ];
   try {
-    writeFileSync(file, lines.join("\r\n"));
+    // cscript reads a .vbs as ANSI unless it has a BOM, and profile paths can be non ASCII.
+    writeFileSync(file, "\ufeff" + lines.join("\r\n"), "utf16le");
     const result = spawnSync("cscript.exe", ["//nologo", file], { encoding: "utf8", windowsHide: true, timeout: 20000 });
     if (result.status !== 0) log(`Could not make the startup shortcut: ${`${result.stdout ?? ""}${result.stderr ?? ""}`.trim()}`);
   } catch (error) {
@@ -386,8 +387,12 @@ function setShortcutIcons(restore = false) {
     "  match = False",
     "  If mode = \"clear\" Then",
     "    match = (current = LCase(old & \",0\"))",
-    "  ElseIf name = \"flackle-desktop.exe\" Or InStr(args, \"start-flackle.vbs\") > 0 Or InStr(current, \"flackle-desktop.exe\") > 0 Then",
-    "    match = (current <> LCase(icon & \",0\"))",
+    "  Else",
+    "    own = InStr(args, \"start-flackle.vbs\") > 0",
+    "    If Not own Then",
+    "      own = (name = \"flackle-desktop.exe\") And (LCase(fso.GetFileName(path)) = \"flackle.lnk\" Or InStr(LCase(link.Description), \"flackle\") > 0)",
+    "    End If",
+    "    If own Then match = (current <> LCase(icon & \",0\"))",
     "  End If",
     "  seen = seen + 1",
     "  If match Then",
@@ -410,7 +415,8 @@ function setShortcutIcons(restore = false) {
     ""
   ];
   try {
-    writeFileSync(file, lines.join("\r\n"));
+    // cscript reads a .vbs as ANSI unless it has a BOM, and profile paths can be non ASCII.
+    writeFileSync(file, "\ufeff" + lines.join("\r\n"), "utf16le");
     const result = spawnSync("cscript.exe", ["//nologo", file], { encoding: "utf8", windowsHide: true, timeout: 40000 });
     const text = String(result.stdout ?? "").trim();
     if (result.status !== 0) log(`Could not update the Flackle shortcut icons: ${`${text}${result.stderr ?? ""}`.trim()}`);
@@ -493,7 +499,6 @@ async function install(payload) {
   if (!existsSync(settingsFile)) writeFileSync(settingsFile, JSON.stringify({ version: info.version }));
   hostArguments(true);
   setStartup(true);
-  setShortcutIcons();
   startHost();
   log(`Installed Jewckle ${info.version} for Flackle ${hostVersion()}.`);
   console.log(`[Jewckle] Installed ${info.version} for Flackle ${hostVersion()}.`);

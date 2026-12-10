@@ -1,8 +1,9 @@
 # jewckle logo
 
-the mark is flackles diamond, cut into a jewel. same shape, a few more facets.
+`v2/` is the current mark: flackles bird, cut into facets. it is the one in the app and on the icon.
+it has its own readme.
 
-`v2/` is the bird take, closer to flackles own logo. it has its own readme.
+the files in this folder are the older take: flackles diamond, cut into a jewel.
 
 ## files
 
