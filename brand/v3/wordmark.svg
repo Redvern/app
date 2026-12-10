@@ -5,14 +5,14 @@
     <path d="M448 640 L292 756 L340 792 L482 668 Z" fill="#A81F27"/>
     <path d="M560 430 L430 300 L300 220 L270 268 L384 412 L505 520 Z" fill="#E5333A"/>
     <path d="M560 430 L430 300 L300 220 L348 350 L494 490 Z" fill="#FF5A5A"/>
-    <path d="M700 372 L890 416 L704 408 Z" fill="#DF2E35"/>
+    <path d="M698 368 L884 412 L702 414 Z" fill="#DF2E35"/>
     <g mask="url(#eye)">
       <path d="M644 322 L702 356 L718 426 L676 488 L596 558 L512 614 L468 600 L500 518 L552 398 Z" fill="#FF3B3B"/>
     </g>
     <path d="M676 488 L596 558 L512 614 L468 600 L506 542 L578 508 Z" fill="#E5333A"/>
     <mask id="eye">
       <rect width="1024" height="1024" fill="#fff"/>
-      <path d="M664 360 L686 384 L664 406 L642 384 Z" fill="#000"/>
+      <path d="M662 362 L682 382 L662 402 L642 382 Z" fill="#000"/>
     </mask>
   </g>
   <text x="264" y="166" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="196" font-weight="700" letter-spacing="-5" textLength="647" lengthAdjust="spacingAndGlyphs" fill="#12161C">jewckle</text>

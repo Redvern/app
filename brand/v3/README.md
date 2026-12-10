@@ -26,6 +26,7 @@ its width whatever font it finds.
 
 ## sizes
 
-the bird is 620 wide and 572 tall in the 1024 canvas, so it keeps air on the tile. the eye is a cut
-out, so it takes the colour behind it, the same way flackles icon does. keep the beak at 20 units or
-more when you redraw it, or it disappears at 32.
+the bird is 620 wide and 572 tall in the 1024 canvas. the tile draws it 1.2 times bigger, 744 wide,
+so it keeps up with flackles icon in the taskbar. the beak is 46 units at the base and the eye is a
+40 unit diamond, so both still show at 48. the eye is a cut out, so it takes the colour behind it,
+the same way flackles icon does.
