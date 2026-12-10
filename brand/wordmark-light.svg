@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 232" width="940" height="232" role="img" aria-label="Jewckle">
+  <title>Jewckle</title>
+  <defs>
+    <linearGradient id="table" x1="374" y1="374" x2="650" y2="650" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFA8B0"/>
+      <stop offset="1" stop-color="#FF7482"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(124 116) scale(0.34) translate(-512 -512)">
+    <path d="M220 512 L512 220 L512 374 L374 512 Z" fill="#F86F7A"/>
+    <path d="M512 220 L804 512 L650 512 L512 374 Z" fill="#DA4353"/>
+    <path d="M804 512 L512 804 L512 650 L650 512 Z" fill="#8F2334"/>
+    <path d="M512 804 L220 512 L374 512 L512 650 Z" fill="#B93244"/>
+    <path d="M512 374 L650 512 L512 650 L374 512 Z" fill="url(#table)"/>
+    <path d="M230 502 L502 230" fill="none" stroke="#FFD7D9" stroke-width="6" stroke-opacity="0.42" stroke-linecap="round"/>
+    <path d="M512 374 L650 512" fill="none" stroke="#FFE2E4" stroke-width="4" stroke-opacity="0.22"/>
+  </g>
+  <text x="264" y="166" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="196" font-weight="700" letter-spacing="-5" textLength="647" lengthAdjust="spacingAndGlyphs" fill="#F7EFF2">jewckle</text>
+</svg>

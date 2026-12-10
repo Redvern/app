@@ -12,6 +12,8 @@ few extra bits.
   [`src/plugins/README.md`](src/plugins/README.md)
 - themes and quickcss, without touching flackles files
 - settings panel inside flackle, a command palette and a toolbox button
+- the jewckle mark in the app, on the flackle window in the taskbar, and on the flackle shortcuts
+- a join button for the flackle server, top of the jewckle settings
 - browser extention and userscript build from the same code
 - account switcher in the profile menu, keeps both accounts signed in
 

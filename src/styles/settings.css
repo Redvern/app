@@ -47,6 +47,11 @@
 .fm-tools .fm-ghost { padding-inline: 8px; }
 .fm-shortcuts { gap: 12px; }
 .fm-shortcuts .fm-setting-label { color: var(--ui-text-secondary); font-weight: 400; }
+.fm-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 24px; padding: 14px 16px 14px 18px; border: 1px solid var(--vk-rule); border-radius: var(--vk-radius-lg); background: radial-gradient(120% 170% at 0% 0%, color-mix(in srgb, var(--ui-text-accent) 15%, transparent), transparent 72%), var(--vk-surface); }
+.fm-invite-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fm-invite h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
+.fm-invite p { color: var(--ui-text-muted); font-size: 12px; line-height: 16px; }
+.fm-invite-link { color: var(--ui-text-secondary); font-size: 11px; line-height: 16px; }
 
 .fm-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 0; }
 .fm-setting[hidden] { display: none; }

@@ -13,6 +13,7 @@ const settingsFile = join(data, "settings.json");
 const runtimeFile = join(data, "runtime.json");
 const logFile = join(data, "launcher.log");
 const watchPidFile = join(data, "watch.pid");
+const iconPidFile = join(data, "icon.pid");
 const quickCssFile = join(data, "quickcss.css");
 const focusScript = join(launcherDir, "focus.ps1");
 const flackleExe = join(process.env.LOCALAPPDATA ?? "", "Flackle", "flackle-desktop.exe");
@@ -254,6 +255,7 @@ function makeStartupLink(vbs) {
   if (!startupDir) return;
   mkdirSync(startupDir, { recursive: true });
   const file = join(data, "startup-link.vbs");
+  const icon = join(installed, "jewckle.ico");
   const lines = [
     'Set shell = CreateObject("WScript.Shell")',
     `Set link = shell.CreateShortcut("${startupLink}")`,
@@ -261,6 +263,7 @@ function makeStartupLink(vbs) {
     `link.Arguments = Chr(34) & "${vbs}" & Chr(34)`,
     `link.WorkingDirectory = "${installed}"`,
     'link.Description = "Jewckle background host"',
+    `link.IconLocation = "${icon},0"`,
     "link.Save",
     ""
   ];
@@ -314,6 +317,129 @@ function find(name) {
   return null;
 }
 
+// Flackle owns the taskbar button, so Jewckle swaps the icon on its window.
+// seticon.exe stays alive to keep the icon handles valid while the window is open.
+function iconHostPid() {
+  try {
+    return Number(readFileSync(iconPidFile, "utf8")) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+// A saved pid can belong to another process after Windows reuses it, and this
+// one gets killed on install, so check the name before trusting it.
+function iconAlive(pid) {
+  if (!pid || !alive(pid)) return false;
+  try {
+    return String(spawnSync("tasklist", ["/FI", `PID eq ${pid}`, "/NH"], { encoding: "utf8", windowsHide: true }).stdout ?? "").toLowerCase().includes("seticon.exe");
+  } catch {
+    return true;
+  }
+}
+
+function stopIcon() {
+  const pid = iconHostPid();
+  if (iconAlive(pid)) spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, timeout: 15000 });
+  rmSync(iconPidFile, { force: true });
+}
+
+// Flackle's own shortcuts keep Flackle's icon when the app is closed. Point them
+// at the Jewckle icon, so the desktop, the Start menu and a pinned taskbar button
+// match the open window. The target is left alone.
+function shortcutRoots() {
+  const user = process.env.USERPROFILE ?? "";
+  const appData = process.env.APPDATA ?? "";
+  return [
+    join(user, "Desktop"),
+    join(user, "OneDrive", "Desktop"),
+    join(process.env.PUBLIC ?? "", "Desktop"),
+    join(appData, "Microsoft", "Windows", "Start Menu", "Programs"),
+    join(process.env.PROGRAMDATA ?? "", "Microsoft", "Windows", "Start Menu", "Programs"),
+    join(appData, "Microsoft", "Internet Explorer", "Quick Launch", "User Pinned", "TaskBar")
+  ].filter(folder => folder && existsSync(folder));
+}
+
+function setShortcutIcons(restore = false) {
+  const roots = shortcutRoots();
+  if (!roots.length) return;
+  const oldIcon = join(installed, "jewckle.ico");
+  const newIcon = restore ? flackleExe : oldIcon;
+  if (!restore && !existsSync(newIcon)) return;
+  const file = join(data, "shortcut-icons.vbs");
+  const lines = [
+    'Set fso = CreateObject("Scripting.FileSystemObject")',
+    'Set shell = CreateObject("WScript.Shell")',
+    `icon = "${newIcon}"`,
+    `old = "${oldIcon}"`,
+    `mode = "${restore ? "clear" : "set"}"`,
+    "seen = 0",
+    "changed = 0",
+    "Sub Test(path)",
+    "  On Error Resume Next",
+    "  Set link = shell.CreateShortcut(path)",
+    "  If Err.Number <> 0 Then Err.Clear : Exit Sub",
+    "  name = LCase(fso.GetFileName(link.TargetPath))",
+    "  args = LCase(link.Arguments)",
+    "  current = LCase(link.IconLocation)",
+    "  If Err.Number <> 0 Then Err.Clear : Exit Sub",
+    "  match = False",
+    "  If mode = \"clear\" Then",
+    "    match = (current = LCase(old & \",0\"))",
+    "  ElseIf name = \"flackle-desktop.exe\" Or InStr(args, \"start-flackle.vbs\") > 0 Or InStr(current, \"flackle-desktop.exe\") > 0 Then",
+    "    match = (current <> LCase(icon & \",0\"))",
+    "  End If",
+    "  seen = seen + 1",
+    "  If match Then",
+    "    link.IconLocation = icon & \",0\"",
+    "    link.Save",
+    "    If Err.Number = 0 Then changed = changed + 1",
+    "  End If",
+    "End Sub",
+    "Sub Walk(path)",
+    "  If Not fso.FolderExists(path) Then Exit Sub",
+    "  For Each file In fso.GetFolder(path).Files",
+    "    If LCase(fso.GetExtensionName(file.Name)) = \"lnk\" Then Test file.Path",
+    "  Next",
+    "  For Each child In fso.GetFolder(path).SubFolders",
+    "    Walk child.Path",
+    "  Next",
+    "End Sub",
+    ...roots.map(folder => `Walk "${folder}"`),
+    'WScript.Echo "seen " & seen & ", changed " & changed',
+    ""
+  ];
+  try {
+    writeFileSync(file, lines.join("\r\n"));
+    const result = spawnSync("cscript.exe", ["//nologo", file], { encoding: "utf8", windowsHide: true, timeout: 40000 });
+    const text = String(result.stdout ?? "").trim();
+    if (result.status !== 0) log(`Could not update the Flackle shortcut icons: ${`${text}${result.stderr ?? ""}`.trim()}`);
+    else if (text) log(`Flackle shortcut icons: ${text}.`);
+    if (!restore && text.includes("changed 0")) return;
+    // Explorer caches shortcut icons, so ask it to read them again.
+    spawnSync(join(process.env.WINDIR ?? "C:\\Windows", "System32", "ie4uinit.exe"), ["-show"], { windowsHide: true, timeout: 15000 });
+  } catch (error) {
+    log(`Could not update the Flackle shortcut icons: ${error?.message ?? error}`);
+  } finally {
+    rmSync(file, { force: true });
+  }
+}
+
+function applyWindowIcon() {
+  const exe = find("seticon.exe");
+  const ico = find("jewckle.ico");
+  if (!exe || !ico) return;
+  if (iconAlive(iconHostPid())) return;
+  try {
+    const child = spawn(exe, [ico, iconPidFile], { cwd: launcherDir, detached: true, stdio: "ignore", windowsHide: true });
+    child.unref();
+    writeFileSync(iconPidFile, String(child.pid));
+    log("Put the Jewckle icon on the Flackle window.");
+  } catch (error) {
+    log(`Could not set the taskbar icon: ${error?.message ?? error}`);
+  }
+}
+
 function stopHost() {
   const pid = watcherPid();
   if (pid && alive(pid)) {
@@ -345,10 +471,12 @@ async function install(payload) {
   // An upgrade has to stop the old host first. If it keeps running, the new
   // files sit on disk while the old code stays in memory.
   stopHost();
+  // The icon helper keeps seticon.exe open, so an upgrade has to stop it first.
+  stopIcon();
   if (!(await waitForHostLock(Date.now() + 10000))) log("The old background host did not stop in time, so the new one starts when the port is free.");
   mkdirSync(installed, { recursive: true });
   copyFileSync(renderer, join(installed, "renderer.js"));
-  for (const name of ["jewckle.mjs", "launch.vbs", "watch.vbs", "focus.ps1", "accounts.mjs", "secrets.mjs", "dpapi.ps1"]) {
+  for (const name of ["jewckle.mjs", "launch.vbs", "watch.vbs", "focus.ps1", "accounts.mjs", "secrets.mjs", "dpapi.ps1", "seticon.exe", "jewckle.ico"]) {
     const from = find(name);
     if (from) copyFileSync(from, join(installed, name));
   }
@@ -365,6 +493,7 @@ async function install(payload) {
   if (!existsSync(settingsFile)) writeFileSync(settingsFile, JSON.stringify({ version: info.version }));
   hostArguments(true);
   setStartup(true);
+  setShortcutIcons();
   startHost();
   log(`Installed Jewckle ${info.version} for Flackle ${hostVersion()}.`);
   console.log(`[Jewckle] Installed ${info.version} for Flackle ${hostVersion()}.`);
@@ -372,6 +501,8 @@ async function install(payload) {
 
 function uninstall() {
   killApp();
+  stopIcon();
+  setShortcutIcons(true);
   const pid = watcherPid();
   if (pid && alive(pid)) spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true });
   setStartup(false);
@@ -566,6 +697,16 @@ async function serve(target) {
   async function onLoad() {
     try {
       state.settings = readSettings();
+      // A new host can attach to a page that still runs an older Jewckle. That
+      // instance answers to the old binding, so reload the page and let the load
+      // handler inject a fresh one. Shutting it down in place stalls on the dead
+      // bridge, because every save waits for a timeout.
+      const previous = await value("window.__JEWCKLE__?.session ?? null");
+      if (previous && previous !== session) {
+        log("The open page runs an older Jewckle. Reloading it once.");
+        await client.send("Page.reload");
+        return;
+      }
       await client.send("Runtime.evaluate", { expression: `window.__JEWCKLE_CONFIG__ = ${JSON.stringify(state)};` });
       await client.send("Runtime.evaluate", { expression: source, awaitPromise: false });
       log("Injected the renderer.");
@@ -786,6 +927,7 @@ async function serve(target) {
     }
   }
 
+  applyWindowIcon();
   await onLoad();
   writeFileSync(runtimeFile, JSON.stringify({ role: "watch", port, launcherPid: process.pid, version: version(), hostVersion: hostVersion(), startedAt: new Date().toISOString() }, null, 2));
   log(`Attached to ${target.url}.`);
@@ -841,6 +983,7 @@ async function watch() {
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
   hostArguments(true);
+  setShortcutIcons();
   log(`Waiting for Flackle on port ${port}.`);
 
   let warnedAt = 0;

@@ -79,6 +79,7 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
     if (section === "overview") return overviewPage(manager, store, customCss, config, {
       navigate: section => integration.activate(section),
       commands: () => extensions.commands.open(),
+      notify: (message, level) => extensions.notices.notify(message, level),
       run
     }, sync && (() => syncSection(sync, store, run, message => extensions.notices.notify(message))));
     const root = element("div", "fm-page");

@@ -1,0 +1,28 @@
+# jewckle logo
+
+the mark is flackles diamond, cut into a jewel. same shape, a few more facets.
+
+`v2/` is the bird take, closer to flackles own logo. it has its own readme.
+
+## files
+
+- `mark.svg` and `png/mark-*.png`: the jewel on its own, transparent. use it where the background is yours.
+- `tile.svg` and `png/tile-*.png`: the jewel on the dark rounded tile. use it for avatars and app icons.
+- `wordmark.svg` and `png/wordmark-*`: jewel plus the name in dark text, for light backgrounds.
+- `wordmark-light.svg` and `png/wordmark-light-*`: the same, with light text, for dark backgrounds.
+
+`png/` has 1024, 512, 256 and 128 for the mark and the tile, 32 for a favicon, and 940 plus 1880 (2x)
+for the wordmarks.
+
+## colours
+
+top left facet `#f86f7a`, top right `#da4353`, bottom left `#b93244`, bottom right `#8f2334`.
+table `#ffa8b0` to `#ff7482`. tile `#1d121a` to `#0d090e`. wordmark text `#1b1219`, light text `#f7eff2`.
+
+the wordmark is segoe ui bold at 196px with -5 letter spacing. on a machine without segoe ui it falls
+back to inter, helvetica or arial, and the svg keeps the same width either way.
+
+## other sizes
+
+the pngs are the svgs drawn at that size. for another size, open the svg in a browser with the window
+at that size and save a screenshot, or use any vector tool at the size you need.

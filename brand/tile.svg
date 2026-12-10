@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Jewckle app icon">
+  <title>Jewckle</title>
+  <defs>
+    <linearGradient id="bg" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1D121A"/>
+      <stop offset="1" stop-color="#0D090E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="410" r="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E23A50" stop-opacity="0.26"/>
+      <stop offset="0.7" stop-color="#E23A50" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#E23A50" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="table" x1="374" y1="374" x2="650" y2="650" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFA8B0"/>
+      <stop offset="1" stop-color="#FF7482"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="226" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="226" fill="url(#glow)"/>
+  <g>
+    <path d="M220 512 L512 220 L512 374 L374 512 Z" fill="#F86F7A"/>
+    <path d="M512 220 L804 512 L650 512 L512 374 Z" fill="#DA4353"/>
+    <path d="M804 512 L512 804 L512 650 L650 512 Z" fill="#8F2334"/>
+    <path d="M512 804 L220 512 L374 512 L512 650 Z" fill="#B93244"/>
+    <path d="M512 374 L650 512 L512 650 L374 512 Z" fill="url(#table)"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M230 502 L502 230" stroke="#FFD7D9" stroke-width="6" stroke-opacity="0.42"/>
+    <path d="M512 374 L650 512" stroke="#FFE2E4" stroke-width="4" stroke-opacity="0.22"/>
+  </g>
+</svg>

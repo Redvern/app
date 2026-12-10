@@ -4,6 +4,7 @@ import type { PluginManager } from "../core/pluginManager";
 import type { SettingsStore } from "../settings/settingsStore";
 import { button, element, keys, onDispose, settingRow, syncToggle, toggle, type RunAction } from "./primitives";
 import { brandIcon } from "./icons";
+import { openExternal } from "./openExternal";
 import { dropdown } from "./dropdown";
 import type { ToolboxLocation } from "../api/types";
 const locations: Record<ToolboxLocation, string> = {
@@ -16,7 +17,9 @@ interface OverviewActions {
   navigate(section: string): void;
   commands(): void;
   run: RunAction;
+  notify(message: string, level?: "info" | "error"): void;
 }
+const inviteUrl = "https://flackle.com/invite/AEEA-IEE";
 export function overviewPage(manager: PluginManager, store: SettingsStore, customCss: CustomCss, config: Pick<BootstrapConfig, "version" | "hostVersion">, actions: OverviewActions, sync?: () => HTMLElement): HTMLElement {
   const root = element("div", "fm-page fm-overview");
   const header = element("section", "fm-section fm-identity");
@@ -37,6 +40,11 @@ export function overviewPage(manager: PluginManager, store: SettingsStore, custo
   top.append(brand, tools);
   header.append(top, summary, actionsRow);
   root.append(header);
+  const invite = element("section", "fm-invite");
+  const inviteText = element("div", "fm-invite-text");
+  inviteText.append(element("h3", "", "Join our Flackle server"), element("p", "", "Say hi, share your setup and hear what is coming next for Jewckle."), element("span", "fm-invite-link", inviteUrl.replace(/^https?:\/\//, "")));
+  invite.append(inviteText, button("Join server", () => openExternal(inviteUrl, actions.notify), "fm-primary", "external"));
+  root.append(invite);
   const settings = element("section", "fm-section");
   const setting = (id: string, label: string, description: string, value: boolean, save: (checked: boolean) => Promise<void>): HTMLInputElement => {
     const control = toggle(label, value, checked => {
