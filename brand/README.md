@@ -1,9 +1,10 @@
 # jewckle logo
 
-`v2/` is the current mark: flackles bird, cut into facets. it is the one in the app and on the icon.
-it has its own readme.
+`v3/` is the current mark: a hummingbird cut like a stone, in flackles colours. it is the one in the
+app and on the icon. it has its own readme.
 
-the files in this folder are the older take: flackles diamond, cut into a jewel.
+`v2/` was the flackle bird take. the files in this folder are the first diamond take. both are kept
+for history, not for shipping.
 
 ## files
 
