@@ -21,10 +21,16 @@ head over to the releases section, where you should see a .exe file which does a
 
 ## launcher
 
-the launcher starts flackle with jewckle and keeps it alive. the installer puts it in
-`%LOCALAPPDATA%\Jewckle`. if the shortcut ever plays up, run `Jewckle.cmd` from this folder and it
-starts the app, or brings the open window back to the front. whats going on goes in
-`%LOCALAPPDATA%\Jewckle\launcher.log`.
+you can start flackle the normal way, from its own shortcut or the exe, and jewckle follows along.
+a small background host waits in the background and jumps on flackle when it opens. windows runs it
+when you sign in, and a scheduled task called `jewckle` brings it back if it ever stops. so you open
+flackle and jewckle is already there.
+
+the installer puts everything in `%LOCALAPPDATA%\Jewckle` and sets one user variable
+(`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`) so flackle opens a local debug port jewckle can talk to.
+if a flackle window was already open before the install, close it and open it again. if jewckle ever
+does not show up, run `Jewckle.cmd` from this folder and it starts the app, or brings the open window
+back to the front. whats going on goes in `%LOCALAPPDATA%\Jewckle\launcher.log`.
 
 ## accounts
 

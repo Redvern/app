@@ -7,23 +7,29 @@ import { fileURLToPath } from "node:url";
 const helper = fileURLToPath(new URL("dpapi.ps1", import.meta.url));
 const length = 32;
 let cached = null;
+let failedAt = 0;
 
 function run(mode, path) {
   return spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", helper, "-Mode", mode, "-Path", path], {
     encoding: "utf8",
     windowsHide: true,
-    timeout: 30000
+    timeout: 20000
   });
 }
 
 export function key(data) {
   if (cached) return cached;
+  // Do not keep starting a slow helper on every tick.
+  if (failedAt && Date.now() - failedAt < 60000) return null;
   const path = join(data, "accounts.key");
   try {
     if (existsSync(path)) {
       const out = run("unprotect", path);
       const text = String(out.stdout ?? "").trim();
-      if (out.status !== 0 || !text) return null;
+      if (out.status !== 0 || !text) {
+        failedAt = Date.now();
+        return null;
+      }
       const value = Buffer.from(text, "base64");
       if (value.length !== length) return null;
       cached = value;
@@ -32,7 +38,10 @@ export function key(data) {
     const value = randomBytes(length);
     writeFileSync(path, value, { mode: 0o600 });
     const out = run("protect", path);
-    if (out.status !== 0) return null;
+    if (out.status !== 0) {
+      failedAt = Date.now();
+      return null;
+    }
     cached = value;
     return cached;
   } catch {

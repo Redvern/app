@@ -12,7 +12,7 @@ const output = join(root, "release");
 
 if (process.platform !== "win32") throw new Error("The installer only builds on Windows.");
 const version = JSON.parse(readFileSync(join(dist, "jewckle.json"), "utf8")).version;
-const files = ["jewckle.mjs", "launch.vbs", "focus.ps1", "renderer.js", "jewckle.json"];
+const files = ["jewckle.mjs", "launch.vbs", "watch.vbs", "focus.ps1", "accounts.mjs", "secrets.mjs", "dpapi.ps1", "renderer.js", "jewckle.json"];
 for (const name of files) {
   if (!existsSync(join(dist, name))) throw new Error(`Missing dist/${name}. Run pnpm build first.`);
 }
@@ -22,13 +22,13 @@ mkdirSync(stage, { recursive: true });
 mkdirSync(output, { recursive: true });
 for (const name of files) copyFileSync(join(dist, name), join(stage, name));
 copyFileSync(process.execPath, join(stage, "node.exe"));
-for (const name of ["install.cmd", "shortcut.ps1"]) {
+for (const name of ["install.cmd"]) {
   const text = readFileSync(join(root, "scripts", "installer", name), "utf8").replace(/\r?\n/g, "\r\n");
   writeFileSync(join(stage, name), text, "utf8");
 }
 
 const target = resolve(output, `Jewckle-Setup-${version}.exe`);
-const names = ["install.cmd", "shortcut.ps1", "node.exe", ...files];
+const names = ["install.cmd", "node.exe", ...files];
 const content = [
   "[Version]",
   "Class=IEXPRESS",

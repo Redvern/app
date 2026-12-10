@@ -1,9 +1,9 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { createServer } from "node:net";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const launcherDir = fileURLToPath(new URL(".", import.meta.url));
 const self = fileURLToPath(import.meta.url);
@@ -12,9 +12,17 @@ const installed = join(data, "installed");
 const settingsFile = join(data, "settings.json");
 const runtimeFile = join(data, "runtime.json");
 const logFile = join(data, "launcher.log");
+const watchPidFile = join(data, "watch.pid");
 const quickCssFile = join(data, "quickcss.css");
 const focusScript = join(launcherDir, "focus.ps1");
 const flackleExe = join(process.env.LOCALAPPDATA ?? "", "Flackle", "flackle-desktop.exe");
+const startupDir = join(process.env.APPDATA ?? "", "Microsoft", "Windows", "Start Menu", "Programs", "Startup");
+const startupLink = join(startupDir, "Jewckle.lnk");
+const taskName = "Jewckle";
+const taskFile = join(data, "task.xml");
+const port = 9333;
+const hostLockPort = 9334;
+const debugArgs = `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${port}`;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 function log(message) {
@@ -27,7 +35,9 @@ function log(message) {
 function notify(message) {
   console.error(`[Jewckle] ${message}`);
   try {
-    spawnSync("powershell.exe", ["-NoProfile", "-Command", `Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show('${message.replace(/'/g, "''")}', 'Jewckle')`], { windowsHide: true, timeout: 20000 });
+    const file = join(data, "notice.vbs");
+    writeFileSync(file, `MsgBox "${String(message).replace(/"/g, '""')}", 16, "Jewckle"\r\n`);
+    spawn("cscript.exe", ["//nologo", file], { windowsHide: true, detached: true, stdio: "ignore" }).unref();
   } catch {}
 }
 
@@ -48,20 +58,58 @@ function manifest() {
 
 const version = () => manifest()?.version ?? "0.0.0";
 
+// Read the version straight from the exe. This keeps the launcher off PowerShell,
+// which can stall for a long time on some PCs.
 function hostVersion() {
-  const result = spawnSync("powershell.exe", ["-NoProfile", "-Command", `(Get-Item -LiteralPath '${flackleExe}').VersionInfo.ProductVersion`], { encoding: "utf8", windowsHide: true });
-  return String(result.stdout ?? "").trim() || "0.0.0";
-}
-
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const port = server.address().port;
-      server.close(() => resolve(port));
-    });
-  });
+  try {
+    const buffer = readFileSync(flackleExe);
+    const pe = buffer.readUInt32LE(0x3c);
+    if (buffer.toString("latin1", pe, pe + 4) !== "PE\0\0") return "0.0.0";
+    const coff = pe + 4;
+    const sections = buffer.readUInt16LE(coff + 2);
+    const optional = coff + 20;
+    const optionalSize = buffer.readUInt16LE(coff + 16);
+    const dirOffset = optional + (buffer.readUInt16LE(optional) === 0x20b ? 112 : 96);
+    const resourceRva = buffer.readUInt32LE(dirOffset + 16);
+    if (!resourceRva) return "0.0.0";
+    let section = null;
+    for (let index = 0; index < sections; index++) {
+      const at = optional + optionalSize + index * 40;
+      const virtualAddress = buffer.readUInt32LE(at + 12);
+      const rawSize = buffer.readUInt32LE(at + 16);
+      const virtualSize = buffer.readUInt32LE(at + 8);
+      if (resourceRva >= virtualAddress && resourceRva < virtualAddress + Math.max(rawSize, virtualSize)) section = { virtualAddress, rawPointer: buffer.readUInt32LE(at + 20) };
+    }
+    if (!section) return "0.0.0";
+    const base = section.rawPointer + (resourceRva - section.virtualAddress);
+    const walk = (offset, id) => {
+      const count = buffer.readUInt16LE(base + offset + 12) + buffer.readUInt16LE(base + offset + 14);
+      for (let index = 0; index < count; index++) {
+        const entry = base + offset + 16 + index * 8;
+        if (buffer.readUInt32LE(entry) !== id) continue;
+        const target = buffer.readUInt32LE(entry + 4);
+        return target & 0x80000000 ? null : offset + target;
+      }
+      return null;
+    };
+    const type = walk(0, 16);
+    const name = type === null ? null : walk(type, 1);
+    const lang = name === null ? null : walk(name, 0x409) ?? walk(name, 0);
+    if (lang === null) return "0.0.0";
+    const dataRva = buffer.readUInt32LE(base + lang);
+    const dataSize = buffer.readUInt32LE(base + lang + 4);
+    const start = section.rawPointer + (dataRva - section.virtualAddress);
+    const block = buffer.subarray(start, start + dataSize);
+    const marker = block.indexOf(Buffer.from("VS_FIXEDFILEINFO\0", "latin1"));
+    if (marker < 0) return "0.0.0";
+    const info = (marker + 16 + 3) & ~3;
+    if (block.readUInt32LE(info) !== 0xfeef04bd) return "0.0.0";
+    const major = block.readUInt32LE(info + 8);
+    const minor = block.readUInt32LE(info + 12);
+    return `${major >>> 16}.${major & 0xffff}.${minor >>> 16}.${minor & 0xffff}`;
+  } catch {
+    return "0.0.0";
+  }
 }
 
 const alive = pid => {
@@ -76,21 +124,194 @@ const alive = pid => {
 
 const appRunning = () => String(spawnSync("tasklist", ["/FI", "IMAGENAME eq flackle-desktop.exe", "/NH"], { encoding: "utf8" }).stdout ?? "").includes("flackle-desktop.exe");
 
-function receipt() {
-  try {
-    return JSON.parse(readFileSync(runtimeFile, "utf8"));
-  } catch {
-    return null;
-  }
-}
-
 function focusApp() {
   if (!existsSync(focusScript)) return;
-  spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", focusScript], { windowsHide: true, timeout: 20000 });
+  try {
+    spawn("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", focusScript], { windowsHide: true, detached: true, stdio: "ignore" }).unref();
+  } catch {}
 }
 
 function killApp() {
   spawnSync("taskkill", ["/IM", "flackle-desktop.exe", "/T", "/F"], { windowsHide: true });
+}
+
+async function waitForExit(timeout) {
+  const deadline = Date.now() + timeout;
+  while (appRunning() && Date.now() < deadline) await sleep(200);
+  return !appRunning();
+}
+
+function readSettings() {
+  try {
+    return JSON.parse(readFileSync(settingsFile, "utf8")) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function writeSettings(value) {
+  writeFileSync(settingsFile, JSON.stringify(value, null, 2));
+}
+
+function watcherPid() {
+  try {
+    return Number(readFileSync(watchPidFile, "utf8").trim()) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function readEnv(name) {
+  const result = spawnSync("reg", ["query", "HKCU\\Environment", "/v", name], { encoding: "utf8", windowsHide: true, timeout: 15000 });
+  if (result.status !== 0) return "";
+  for (const line of String(result.stdout ?? "").split(/\r?\n/)) {
+    const match = line.match(/REG_(?:SZ|EXPAND_SZ)\s+(.*)$/);
+    if (match) return match[1].trim();
+  }
+  return "";
+}
+
+function writeEnv(name, value) {
+  const result = spawnSync("setx", [name, value], { encoding: "utf8", windowsHide: true, timeout: 15000 });
+  if (result.status !== 0) log(`Could not save ${name}: ${`${result.stdout ?? ""}${result.stderr ?? ""}`.trim()}`);
+}
+
+// WebView2 adds these arguments to every app that starts after the variable is set.
+// That is what lets Jewckle attach to a Flackle that the user started on their own.
+function hostArguments(persist) {
+  const current = readEnv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS");
+  const kept = current.split(/\s+/).filter(Boolean).filter(token => !token.startsWith("--remote-debugging-"));
+  const value = [...kept, ...debugArgs.split(" ")].join(" ");
+  if (persist && value !== current) {
+    if (value.length > 900) log("The WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS value is long, so the debug flags were not saved.");
+    else writeEnv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", value);
+  }
+  return value;
+}
+
+const xmlText = text =>
+  String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// The task runs the host every minute, which also covers sign in. A logon trigger
+// needs administrator rights, so it is not used. The host exits at once when it is
+// already open, so this keeps one host alive without a stray window.
+function taskXml(vbs) {
+  return `<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Author>Jewckle</Author>
+    <Description>Starts the Jewckle host so it can attach to Flackle.</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <TimeTrigger>
+      <StartBoundary>2020-01-01T00:00:00</StartBoundary>
+      <Enabled>true</Enabled>
+      <Repetition>
+        <Interval>PT1M</Interval>
+        <StopAtDurationEnd>false</StopAtDurationEnd>
+      </Repetition>
+    </TimeTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <StopOnIdleEnd>false</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT10M</ExecutionTimeLimit>
+    <Priority>7</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>wscript.exe</Command>
+      <Arguments>&quot;${xmlText(vbs)}&quot;</Arguments>
+      <WorkingDirectory>${xmlText(installed)}</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>
+`;
+}
+
+// A shortcut in the startup folder runs the host the moment the user signs in,
+// so Jewckle is there before Flackle opens. No admin rights needed.
+function makeStartupLink(vbs) {
+  if (!startupDir) return;
+  mkdirSync(startupDir, { recursive: true });
+  const file = join(data, "startup-link.vbs");
+  const lines = [
+    'Set shell = CreateObject("WScript.Shell")',
+    `Set link = shell.CreateShortcut("${startupLink}")`,
+    'link.TargetPath = shell.ExpandEnvironmentStrings("%WINDIR%") & "\\System32\\wscript.exe"',
+    `link.Arguments = Chr(34) & "${vbs}" & Chr(34)`,
+    `link.WorkingDirectory = "${installed}"`,
+    'link.Description = "Jewckle background host"',
+    "link.Save",
+    ""
+  ];
+  try {
+    writeFileSync(file, lines.join("\r\n"));
+    const result = spawnSync("cscript.exe", ["//nologo", file], { encoding: "utf8", windowsHide: true, timeout: 20000 });
+    if (result.status !== 0) log(`Could not make the startup shortcut: ${`${result.stdout ?? ""}${result.stderr ?? ""}`.trim()}`);
+  } catch (error) {
+    log(`Could not make the startup shortcut: ${error?.message ?? error}`);
+  } finally {
+    rmSync(file, { force: true });
+  }
+}
+
+function clearHostArguments() {
+  const current = readEnv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS");
+  if (!current) return;
+  const kept = current.split(/\s+/).filter(Boolean).filter(token => !token.startsWith("--remote-debugging-"));
+  if (kept.length) writeEnv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", kept.join(" "));
+  else spawnSync("reg", ["delete", "HKCU\\Environment", "/v", "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "/f"], { encoding: "utf8", windowsHide: true, timeout: 15000 });
+}
+
+function setStartup(on) {
+  if (!on) {
+    rmSync(startupLink, { force: true });
+    spawnSync("schtasks", ["/Delete", "/TN", taskName, "/F"], { encoding: "utf8", windowsHide: true, timeout: 20000 });
+    return;
+  }
+  const vbs = join(installed, "watch.vbs");
+  if (!existsSync(vbs)) return;
+  makeStartupLink(vbs);
+  try {
+    writeFileSync(taskFile, "\ufeff" + taskXml(vbs), "utf16le");
+    const result = spawnSync("schtasks", ["/Create", "/TN", taskName, "/XML", taskFile, "/F"], { encoding: "utf8", windowsHide: true, timeout: 30000 });
+    if (result.status !== 0) {
+      log(`Could not set up the background host: ${`${result.stdout ?? ""}${result.stderr ?? ""}`.trim()}`);
+    }
+  } catch (error) {
+    log(`Could not set up the background host: ${error?.message ?? error}`);
+  } finally {
+    rmSync(taskFile, { force: true });
+  }
+}
+
+
+function find(name) {
+  for (const folder of [launcherDir, join(launcherDir, "..", "dist"), join(launcherDir, "..", "scripts")]) {
+    const file = join(folder, name);
+    if (existsSync(file)) return file;
+  }
+  return null;
 }
 
 function install(payload) {
@@ -102,32 +323,67 @@ function install(payload) {
   const info = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : { version: "1.0.0" };
   mkdirSync(installed, { recursive: true });
   copyFileSync(renderer, join(installed, "renderer.js"));
-  for (const name of ["jewckle.mjs", "launch.vbs", "focus.ps1", "node.exe"]) {
-    const from = join(launcherDir, name);
-    if (existsSync(from)) copyFileSync(from, join(installed, name));
+  for (const name of ["jewckle.mjs", "launch.vbs", "watch.vbs", "focus.ps1", "accounts.mjs", "secrets.mjs", "dpapi.ps1"]) {
+    const from = find(name);
+    if (from) copyFileSync(from, join(installed, name));
   }
-  if (!existsSync(join(launcherDir, "node.exe"))) copyFileSync(process.execPath, join(installed, "node.exe"));
+  const nodeTarget = join(installed, "node.exe");
+  if (!existsSync(nodeTarget) || statSync(nodeTarget).size !== statSync(process.execPath).size) {
+    try {
+      copyFileSync(process.execPath, nodeTarget);
+    } catch (error) {
+      if (!existsSync(nodeTarget)) throw error;
+      log(`Could not replace node.exe, so the old copy is kept: ${error?.message ?? error}`);
+    }
+  }
   writeFileSync(join(installed, "manifest.json"), JSON.stringify({ ...info, installedAt: new Date().toISOString(), hostVersion: hostVersion() }, null, 2));
   if (!existsSync(settingsFile)) writeFileSync(settingsFile, JSON.stringify({ version: info.version }));
+  hostArguments(true);
+  setStartup(true);
+  startHost();
   log(`Installed Jewckle ${info.version} for Flackle ${hostVersion()}.`);
   console.log(`[Jewckle] Installed ${info.version} for Flackle ${hostVersion()}.`);
 }
 
 function uninstall() {
   killApp();
-  rmSync(installed, { recursive: true, force: true });
+  const pid = watcherPid();
+  if (pid && alive(pid)) spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true });
+  setStartup(false);
+  clearHostArguments();
+  rmSync(installed, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   rmSync(runtimeFile, { force: true });
-  console.log("[Jewckle] Removed the installed files. Your settings are still in " + settingsFile + ".");
+  rmSync(watchPidFile, { force: true });
+  console.log("[Jewckle] Removed the installed files and the debug flag. Your settings are still in " + settingsFile + ".");
 }
 
-async function waitForTarget(port, deadline) {
+// Starting the installed copy right away means the first Flackle start after an
+// install already has Jewckle, without a wait for the task.
+function startHost() {
+  const node = existsSync(join(installed, "node.exe")) ? join(installed, "node.exe") : process.execPath;
+  const script = existsSync(join(installed, "jewckle.mjs")) ? join(installed, "jewckle.mjs") : self;
+  const child = spawn(node, [script, "watch-hidden"], { cwd: installed, detached: true, stdio: "ignore", windowsHide: true });
+  child.unref();
+  return child.pid;
+}
+
+function ensureWatcher() {
+  const pid = watcherPid();
+  if (pid && alive(pid)) return pid;
+  const child = spawn(process.execPath, [self, "watch-hidden"], { cwd: data, detached: true, stdio: "ignore", windowsHide: true });
+  child.unref();
+  log(`Started the background host (pid ${child.pid}).`);
+  return child.pid;
+}
+
+async function waitForTarget(deadline, interval) {
   while (Date.now() < deadline) {
     try {
-      const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+      const list = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(2000) })).json();
       const page = list.find(item => item.type === "page" && String(item.url).includes("flackle.com"));
       if (page?.webSocketDebuggerUrl) return page;
     } catch {}
-    await sleep(250);
+    await sleep(interval);
   }
   return null;
 }
@@ -139,6 +395,11 @@ function cdp(url, handlers = {}) {
   const ready = new Promise((resolve, reject) => {
     socket.addEventListener("open", () => resolve(), { once: true });
     socket.addEventListener("error", () => reject(new Error("CDP socket failed")), { once: true });
+  });
+  socket.addEventListener("close", () => {
+    for (const entry of pending.values()) entry.reject(new Error("CDP socket closed"));
+    pending.clear();
+    handlers.close?.();
   });
   socket.addEventListener("message", event => {
     let message;
@@ -163,18 +424,6 @@ function cdp(url, handlers = {}) {
     socket.send(JSON.stringify({ id, method, params }));
   });
   return { ready, send, close: () => socket.close() };
-}
-
-function readSettings() {
-  try {
-    return JSON.parse(readFileSync(settingsFile, "utf8")) ?? {};
-  } catch {
-    return {};
-  }
-}
-
-function writeSettings(value) {
-  writeFileSync(settingsFile, JSON.stringify(value, null, 2));
 }
 
 const stampOf = text => createHash("sha256").update(text).digest("hex").slice(0, 16);
@@ -216,48 +465,56 @@ function quickCss(request) {
   throw new Error("Quick CSS asked for something Jewckle does not know.");
 }
 
-async function launch(hidden, force) {
-  if (!existsSync(join(installed, "renderer.js"))) fail("Jewckle is not installed. Run the installer again.");
-  if (!existsSync(flackleExe)) fail("Flackle is not installed. Install the Flackle desktop app first.");
-  const current = receipt();
-  if (!force && current && alive(Number(current.launcherPid)) && appRunning()) {
-    focusApp();
-    log("Jewckle is already open. Brought the window forward.");
-    console.log("[Jewckle] Already open. Brought the window forward.");
-    process.exit(0);
+let accountApi;
+async function accountsApi() {
+  if (accountApi !== undefined) return accountApi;
+  for (const file of [join(launcherDir, "accounts.mjs"), join(launcherDir, "..", "scripts", "accounts.mjs")]) {
+    if (!existsSync(file)) continue;
+    try {
+      accountApi = await import(pathToFileURL(file).href);
+      return accountApi;
+    } catch (error) {
+      log(`The account files did not load: ${error?.message ?? error}`);
+    }
   }
-  if (appRunning()) {
-    log("Closing the running Flackle first.");
-    killApp();
-    await sleep(1500);
-  }
-  const port = await freePort();
-  const args = `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${port}`;
-  const app = spawn(flackleExe, [], {
-    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: args },
-    detached: false,
-    stdio: "ignore",
-    windowsHide: true
-  });
-  const session = randomUUID();
-  writeFileSync(runtimeFile, JSON.stringify({ session, port, appPid: app.pid, launcherPid: process.pid, version: version(), hostVersion: hostVersion(), startedAt: new Date().toISOString() }, null, 2));
-  log(`Started Flackle (pid ${app.pid}) on port ${port}.`);
+  accountApi = null;
+  return null;
+}
 
-  const target = await waitForTarget(port, Date.now() + 45000);
-  if (!target) fail("Flackle did not start. Close any open Flackle window and try again.");
-  const client = cdp(target.webSocketDebuggerUrl, { binding: value => void onBinding(value), load: () => void onLoad() });
+const accountUser = raw => {
+  const value = raw?.user ?? raw ?? null;
+  const id = value?.id ?? value?.user_id;
+  if (!value || id === undefined || id === null) return null;
+  return {
+    id: String(id),
+    username: typeof value.username === "string" ? value.username : "",
+    displayName: typeof value.display_name === "string" ? value.display_name : typeof value.displayName === "string" ? value.displayName : "",
+    avatar: typeof value.avatar_url === "string" ? value.avatar_url : typeof value.avatarUrl === "string" ? value.avatarUrl : ""
+  };
+};
+
+// One long lived connection to the page. The background host keeps it open while Flackle runs.
+async function serve(target) {
+  const source = readFileSync(join(installed, "renderer.js"), "utf8");
+  const binding = `jewckle_${randomUUID().replace(/-/g, "")}`;
+  const session = randomUUID();
+  let ended = false;
+
+  const client = cdp(target.webSocketDebuggerUrl, {
+    binding: params => void onBinding(params),
+    load: () => void onLoad(),
+    close: () => {
+      ended = true;
+    }
+  });
   await client.ready;
   await client.send("Runtime.enable");
   await client.send("Page.enable");
-
-  const binding = `jewckle_${randomUUID().replace(/-/g, "")}`;
-  const state = { binding, client, config: null };
   try {
     await client.send("Runtime.addBinding", { name: binding });
   } catch {}
 
-  const source = readFileSync(join(installed, "renderer.js"), "utf8");
-  state.config = {
+  const state = {
     version: version(),
     hostVersion: hostVersion(),
     session,
@@ -265,10 +522,16 @@ async function launch(hidden, force) {
     settings: readSettings()
   };
 
+  const value = async (expression, awaitPromise = true) => {
+    const result = await client.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.text ?? "Evaluation failed");
+    return result.result?.value;
+  };
+
   async function onLoad() {
     try {
-      if (!state.config) return;
-      await client.send("Runtime.evaluate", { expression: `window.__JEWCKLE_CONFIG__ = ${JSON.stringify(state.config)};` });
+      state.settings = readSettings();
+      await client.send("Runtime.evaluate", { expression: `window.__JEWCKLE_CONFIG__ = ${JSON.stringify(state)};` });
       await client.send("Runtime.evaluate", { expression: source, awaitPromise: false });
       log("Injected the renderer.");
     } catch (error) {
@@ -301,7 +564,7 @@ async function launch(hidden, force) {
   async function handle(method, payload) {
     if (method === "save") {
       writeSettings(payload);
-      state.config.settings = payload;
+      state.settings = payload;
       return null;
     }
     if (method === "style") {
@@ -320,7 +583,7 @@ async function launch(hidden, force) {
     }
     if (method === "restart") {
       log("Restart requested.");
-      const child = spawn(process.execPath, [self, "launch-hidden", "--restart"], { cwd: launcherDir, detached: true, stdio: "ignore", windowsHide: true });
+      const child = spawn(process.execPath, [self, "restart"], { cwd: launcherDir, detached: true, stdio: "ignore", windowsHide: true });
       child.unref();
       setTimeout(() => process.exit(0), 500);
       return null;
@@ -348,28 +611,259 @@ async function launch(hidden, force) {
     throw new Error(`Jewckle does not know the "${method}" call yet.`);
   }
 
-  await onLoad();
-  log("Jewckle is ready.");
-  console.log(`[Jewckle] Started Flackle with Jewckle ${version()}.`);
-  if (!hidden) console.log("[Jewckle] Close this window to leave it running in the background.");
+  // The account list and the session switching live here, so they work even
+  // when the user starts Flackle from its own shortcut.
+  let savedId = "";
+  let savedAt = 0;
+  let quietUntil = 0;
+  let published = "";
+  let beatAt = 0;
+  let meAt = 0;
+  let meJson = "";
 
+  async function applyCookies(api, wanted) {
+    const current = api.appCookies((await client.send("Network.getAllCookies")).cookies ?? []);
+    const keep = new Set((wanted?.cookies ?? []).map(cookie => cookie.name));
+    for (const cookie of current) {
+      if (keep.has(cookie.name)) continue;
+      await client.send("Network.deleteCookies", api.deletePayload(cookie));
+    }
+    for (const cookie of wanted?.cookies ?? []) {
+      const outcome = await client.send("Network.setCookie", api.cookiePayload(cookie));
+      if (outcome?.success === false) log(`Could not restore the ${cookie.name} cookie.`);
+    }
+  }
+
+  async function accountTick() {
+    const api = await accountsApi();
+    if (!api) return;
+
+    const requestText = await value(`localStorage.getItem("fm-account-request")`);
+    let request = null;
+    try {
+      request = requestText ? JSON.parse(requestText) : null;
+    } catch {
+      request = null;
+    }
+
+    // The who-am-i call is cheap but it is still a request to the site, so it runs
+    // every few seconds, and at once when the user asks to switch account.
+    if (request || Date.now() - meAt > 5000) {
+      meJson = await value(`(async () => {
+        try {
+          const response = await fetch("/api/auth/me", { credentials: "include" });
+          if (!response.ok) return "";
+          return JSON.stringify(await response.json());
+        } catch { return ""; }
+      })()`);
+      meAt = Date.now();
+    }
+    let me = null;
+    try {
+      me = meJson ? accountUser(JSON.parse(meJson)) : null;
+    } catch {
+      me = null;
+    }
+
+    const ready = await value(`Boolean(window.__JEWCKLE__?.ready)`);
+
+    if (request && Date.now() >= quietUntil) {
+      if (me) {
+        const cookies = api.appCookies((await client.send("Network.getAllCookies")).cookies ?? []);
+        if (cookies.some(cookie => cookie.name === "access_token")) {
+          api.saveAccount(data, { ...me, updatedAt: new Date().toISOString(), cookies });
+          savedId = me.id;
+          savedAt = Date.now();
+        }
+      }
+      try {
+        if (request.id && me && String(request.id) === me.id) {
+          log("That account is already open.");
+        } else if (request.action === "add") {
+          await applyCookies(api, null);
+          log("Cleared the session so a new account can sign in.");
+        } else if (request.action === "remove" && request.id) {
+          api.removeAccount(data, String(request.id));
+          log(`Removed the saved session for ${request.id}.`);
+          await value(`localStorage.setItem("fm-account-result", ${JSON.stringify("removed")})`);
+        } else if (request.id) {
+          const target = api.readAccount(data, String(request.id));
+          if (target) {
+            await applyCookies(api, target);
+            log(`Restored the session for ${target.username || target.id}.`);
+          } else {
+            await value(`localStorage.setItem("fm-account-result", ${JSON.stringify("missing")})`);
+          }
+        }
+      } catch (error) {
+        log(`Switch failed: ${error instanceof Error ? error.message : String(error)}`);
+        await value(`localStorage.setItem("fm-account-result", ${JSON.stringify("failed")})`);
+      }
+      await value(`localStorage.removeItem("fm-account-request")`);
+      meAt = 0;
+      savedId = "";
+      savedAt = 0;
+      if (request.action === "remove") {
+        const list = api.listAccounts(data).map(account => ({
+          id: account.id,
+          username: account.username,
+          displayName: account.displayName,
+          avatar: account.avatar,
+          current: account.id === me?.id
+        }));
+        const encoded = JSON.stringify(list);
+        await value(`localStorage.setItem("fm-accounts", ${JSON.stringify(encoded)})`);
+        published = encoded;
+        quietUntil = Date.now() + 800;
+        return;
+      }
+      await client.send("Page.reload");
+      quietUntil = Date.now() + 1500;
+      return;
+    }
+
+    if (me && ready && Date.now() >= quietUntil && (savedId !== me.id || Date.now() - savedAt > 60000)) {
+      const cookies = api.appCookies((await client.send("Network.getAllCookies")).cookies ?? []);
+      if (cookies.some(cookie => cookie.name === "access_token")) {
+        api.saveAccount(data, { ...me, updatedAt: new Date().toISOString(), cookies });
+        savedId = me.id;
+        savedAt = Date.now();
+        log(`Saved the session for ${me.username || me.id}.`);
+      }
+    }
+
+    const list = api.listAccounts(data).map(account => ({
+      id: account.id,
+      username: account.username,
+      displayName: account.displayName,
+      avatar: account.avatar,
+      updatedAt: account.updatedAt ?? "",
+      current: account.id === me?.id
+    }));
+    const encoded = JSON.stringify(list);
+    if (encoded !== published) {
+      await value(`localStorage.setItem("fm-accounts", ${JSON.stringify(encoded)})`);
+      published = encoded;
+    }
+    if (Date.now() - beatAt > 5000) {
+      await value(`localStorage.setItem("fm-starter", ${JSON.stringify(JSON.stringify({ at: Date.now() }))})`);
+      beatAt = Date.now();
+    }
+  }
+
+  await onLoad();
+  writeFileSync(runtimeFile, JSON.stringify({ role: "watch", port, launcherPid: process.pid, version: version(), hostVersion: hostVersion(), startedAt: new Date().toISOString() }, null, 2));
+  log(`Attached to ${target.url}.`);
+
+  let busy = false;
+  while (!ended) {
+    if (!busy) {
+      busy = true;
+      accountTick()
+        .catch(error => log(`Accounts: ${error?.message ?? error}`))
+        .finally(() => {
+          busy = false;
+        });
+    }
+    await sleep(1500);
+  }
+  try {
+    client.close();
+  } catch {}
+  rmSync(runtimeFile, { force: true });
+  log("Flackle closed. Waiting for it to start again.");
+}
+
+// The startup shortcut and the scheduled task can both fire near the same moment.
+// A local port is the lock: only one process can listen on it, and Windows frees
+// it by itself if a host crashes. A pid file alone races between two starters.
+function claimHost() {
+  return new Promise((resolve, reject) => {
+    const server = createServer();
+    server.once("error", error => {
+      if (error?.code === "EADDRINUSE" || error?.code === "EACCES") resolve(null);
+      else reject(error);
+    });
+    server.listen({ host: "127.0.0.1", port: hostLockPort, exclusive: true }, () => resolve(server));
+  });
+}
+
+async function watch() {
+  const lock = await claimHost();
+  if (!lock) {
+    const running = watcherPid();
+    if (!running || !alive(running)) log(`Port ${hostLockPort} is busy, so the background host did not start.`);
+    return;
+  }
+  writeFileSync(watchPidFile, String(process.pid));
   const stop = () => {
-    try { client.close(); } catch {}
-    rmSync(runtimeFile, { force: true });
-    log("Launcher stopped.");
+    try {
+      lock.close();
+    } catch {}
+    if (watcherPid() === process.pid) rmSync(watchPidFile, { force: true });
     process.exit(0);
   };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
-  app.on("exit", () => {
-    try { client.close(); } catch {}
-    rmSync(runtimeFile, { force: true });
-    log("Flackle closed. Launcher stopped.");
-    process.exit(0);
+  hostArguments(true);
+  log(`Waiting for Flackle on port ${port}.`);
+
+  let warnedAt = 0;
+  let warned = false;
+  for (;;) {
+    if (!existsSync(join(installed, "renderer.js"))) {
+      await sleep(3000);
+      continue;
+    }
+    const target = await waitForTarget(Date.now() + 15000, 1200);
+    if (!target) {
+      // Flackle with no debug port would wait here for ever and look like nothing happened.
+      if (appRunning() && Date.now() - warnedAt > 300000) {
+        log("Flackle is open but has no debug port. Close Flackle and open it again.");
+        if (!warned) notify("Flackle is open without the Jewckle debug port. Close Flackle, then open it again.");
+        warned = true;
+        warnedAt = Date.now();
+      }
+      continue;
+    }
+    try {
+      await serve(target);
+    } catch (error) {
+      log(`Host stopped: ${error?.message ?? error}`);
+    }
+    await sleep(1500);
+  }
+}
+
+async function launch(hidden, force) {
+  if (!existsSync(join(installed, "renderer.js"))) fail("Jewckle is not installed. Run the installer again.");
+  if (!existsSync(flackleExe)) fail("Flackle is not installed. Install the Flackle desktop app first.");
+  hostArguments(true);
+  ensureWatcher();
+  if (appRunning()) {
+    if (!force) {
+      const open = await waitForTarget(Date.now() + 2500, 250);
+      if (open) {
+        focusApp();
+        log("Jewckle is already open. Brought the window forward.");
+        console.log("[Jewckle] Already open. Brought the window forward.");
+        return;
+      }
+    }
+    log("Closing the running Flackle first.");
+    killApp();
+    await waitForExit(8000);
+  }
+  spawn(flackleExe, [], {
+    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: hostArguments(false) },
+    stdio: "ignore",
+    windowsHide: true
   });
-  setInterval(() => {
-    if (!alive(app.pid)) stop();
-  }, 3000);
+  const target = await waitForTarget(Date.now() + 45000, 250);
+  if (!target) fail("Flackle did not start. Close any open Flackle window and try again.");
+  log(`Started Flackle with Jewckle ${version()}.`);
+  console.log(`[Jewckle] Started Flackle with Jewckle ${version()}.`);
+  if (!hidden) console.log("[Jewckle] You can close this window. Jewckle keeps working in the background.");
 }
 
 const argv = process.argv.slice(2);
@@ -381,13 +875,14 @@ const force = argv.includes("--restart") || argv.includes("--force");
 
 if (command === "install" || command === "repair") install(payload);
 else if (command === "uninstall") uninstall();
+else if (command === "watch" || command === "watch-hidden") await watch();
 else if (command === "launch" || command === "launch-hidden") await launch(hidden, force);
 else if (command === "help" || command === "--help" || command === "-h") {
-  console.log("Jewckle launcher\n\n  jewckle            start Flackle with Jewckle (or focus it)\n  jewckle restart    close Flackle and start it again\n  jewckle install    copy the files into %LOCALAPPDATA%\\Jewckle\n  jewckle uninstall  remove the installed files\n");
+  console.log("Jewckle launcher\n\n  jewckle            start Flackle with Jewckle (or focus it)\n  jewckle watch      attach Jewckle to a Flackle that is already open\n  jewckle restart    close Flackle and start it again\n  jewckle install    copy the files into %LOCALAPPDATA%\\Jewckle\n  jewckle uninstall  remove the installed files\n");
 } else if (command === "restart") {
   if (appRunning()) {
     killApp();
-    await sleep(1500);
+    await waitForExit(8000);
   }
   await launch(hidden, true);
 } else {

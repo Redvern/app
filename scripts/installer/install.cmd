@@ -15,11 +15,8 @@ if errorlevel 1 (
   "%~dp0node.exe" "%~dp0jewckle.mjs" repair --local "%~dp0."
   if errorlevel 1 goto fail
 )
-echo   Making the shortcut...
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0shortcut.ps1"
-if errorlevel 1 goto fail
 echo.
-echo   Done. Start Flackle from the shortcut on your desktop.
+echo   Done. Open Flackle the way you always do, and Jewckle comes up with it.
 echo.
 if not defined JEWCKLE_SILENT pause
 exit /b 0
