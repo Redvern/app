@@ -37,6 +37,28 @@ function render(html: string): void {
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 30));
 
+async function waitFor(check: () => boolean): Promise<void> {
+  const deadline = Date.now() + 2000;
+  while (!check()) {
+    if (Date.now() > deadline) throw new Error("expected the badge to appear in time");
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+}
+
+function card(id: string, name: string, username: string): string {
+  return `
+    <div id="${id}" class="rounded-2xl">
+      <p class="text-xl font-semibold">${name}</p>
+      <div class="flex items-center gap-2"><p>@${username}</p></div>
+      <textarea placeholder="Message @${username}"></textarea>
+    </div>
+  `;
+}
+
+function click(selector: string): void {
+  window.document.querySelector(selector)!.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+}
+
 test("badges the developer name and member row, but not avatars or mentions", async () => {
   render(`
     <header id="header">
@@ -78,11 +100,7 @@ test("leaves role popups alone and finds the account behind a profile card", asy
         <p>@gng</p>
       </div>
     </div>
-    <div id="card" class="rounded-2xl">
-      <p class="text-xl font-semibold">gng</p>
-      <div class="flex items-center gap-2"><p>@gng</p></div>
-      <textarea placeholder="Message @gng"></textarea>
-    </div>
+    ${card("card", "gng", "gng")}
   `);
   await settle();
 
@@ -91,16 +109,44 @@ test("leaves role popups alone and finds the account behind a profile card", asy
   assert.ok(window.document.querySelector("#card")!.querySelector(".flex.items-center.gap-2")!.querySelector(BADGE));
 });
 
+test("badges a profile card opened from a message with no member row", async () => {
+  render(`
+    <header>
+      <img data-user-card-trigger="${DEV}" alt="">
+      <span id="dev-name" data-user-card-trigger="${DEV}">gng</span>
+    </header>
+  `);
+  await settle();
+
+  click("#dev-name");
+  window.document.body.insertAdjacentHTML("beforeend", card("card", "gng", "gng"));
+  await waitFor(() => !!window.document.querySelector("#card")!.querySelector(BADGE));
+
+  assert.equal(window.document.querySelector("#card")!.querySelectorAll(BADGE).length, 1);
+  assert.ok(window.document.querySelector("#card")!.querySelector(".flex.items-center.gap-2")!.querySelector(BADGE));
+});
+
+test("does not badge a profile card opened from another account", async () => {
+  render(`
+    <header>
+      <span id="other-name" data-user-card-trigger="999">Other</span>
+    </header>
+  `);
+  await settle();
+
+  click("#other-name");
+  window.document.body.insertAdjacentHTML("beforeend", card("card", "gng", "gng"));
+  await settle();
+
+  assert.equal(window.document.querySelector("#card")!.querySelectorAll(BADGE).length, 0);
+});
+
 test("does not trust a display name alone, and drops the badge when the account changes", async () => {
   render(`
     <div id="member" data-user-card-trigger="${DEV}">
       <div><p class="font-semibold">gng</p><p>@gng</p></div>
     </div>
-    <div id="imposter" class="rounded-2xl">
-      <p class="text-xl font-semibold">gng</p>
-      <div class="flex items-center gap-2"><p>@imposter</p></div>
-      <textarea placeholder="Message @imposter"></textarea>
-    </div>
+    ${card("imposter", "gng", "imposter")}
   `);
   await settle();
 
@@ -108,7 +154,7 @@ test("does not trust a display name alone, and drops the badge when the account 
   assert.equal(imposter.querySelectorAll(BADGE).length, 0);
 
   imposter.querySelector(".flex.items-center.gap-2 p")!.textContent = "@gng";
-  await settle();
+  await waitFor(() => !!imposter.querySelector(BADGE));
   assert.equal(imposter.querySelectorAll(BADGE).length, 1);
 
   imposter.querySelector(".flex.items-center.gap-2 p")!.textContent = "@imposter";
