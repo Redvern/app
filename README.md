@@ -44,7 +44,8 @@ back to the front. whats going on goes in `%LOCALAPPDATA%\Redvern\launcher.log`.
 ## updates
 
 redvern checks its github releases and flackle checks flackle.com for a newer build. a newer setup
-downloads in the background and installs the next time you start redvern, while flackle is closed.
+downloads in the background and installs when flackle closes, or the next time redvern starts while
+flackle is closed.
 the updates card on the overview page shows both versions, and you can check or update from there.
 
 ## accounts
