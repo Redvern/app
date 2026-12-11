@@ -100,6 +100,10 @@ export class SettingsIntegration {
   }
   activate(section: string): void {
     if (!this.nativeContent || !this.header || !this.navigation) throw new Error("Flackle settings structure is unsupported");
+    // The iOS and Android phone layout shows the detail view only in this
+    // state. Opening Redvern settings from the native menu must land on the
+    // panel, not on the hidden list. Other hosts ignore the attribute.
+    this.dialog!.dataset.fmView = "detail";
     this.activation++;
     if (!this.active) {
       this.originalHeading = this.header.textContent ?? "";

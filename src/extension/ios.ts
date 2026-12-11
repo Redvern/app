@@ -43,11 +43,12 @@ async function style(id: string, text: string): Promise<void> {
 if (location.origin === "https://flackle.com" && window.top === window) {
   const config: BootstrapConfig = {
     version,
-    hostVersion: "iOS",
+    hostVersion: "Web",
     session: crypto.randomUUID(),
     binding: "",
     settings: initial(),
-    mobileMode: false
+    mobileMode: false,
+    runtime: "iOS WebView"
   };
   const bridge: Bridge = {
     save: async settings => {

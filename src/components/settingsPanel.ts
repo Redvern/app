@@ -45,7 +45,7 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
       return false;
     }
   };
-  const runtime = window.__TAURI_INTERNALS__ ? "Tauri / WebView2" : "Browser extension";
+  const runtime = config.runtime ?? (window.__TAURI_INTERNALS__ ? "Tauri / WebView2" : "Browser extension");
   const diagnostic = (): Record<string, unknown> => ({
     version: config.version,
     flackle: config.hostVersion,
