@@ -7,8 +7,9 @@ import forest from "../themes/forest.css";
 import rose from "../themes/rose.css";
 import sand from "../themes/sand.css";
 import compact from "../themes/compact.css";
+export const REDVERN_THEME_ID = "preset-redvern";
 export const presets = [{
-  id: "preset-redvern",
+  id: REDVERN_THEME_ID,
   name: "Redvern",
   css: redvern
 }, {

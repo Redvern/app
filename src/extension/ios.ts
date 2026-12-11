@@ -1,6 +1,7 @@
 import type { BootstrapConfig, Bridge } from "../api/types";
 import { bootstrap } from "../bootstrap";
 import { isAppUri } from "../core/appUri";
+import { REDVERN_THEME_ID } from "../core/themes";
 import { fetchBranding } from "../shared/dearrow";
 import { translateText } from "../shared/translate";
 import { version } from "../shared/version";
@@ -10,7 +11,6 @@ import { defaults, validateSettings } from "../settings/schema";
 // bundle for the mods. Settings live in WebKit local storage for flackle.com,
 // so plugins, themes and QuickCSS survive an app restart.
 const KEY = "redvern.settings";
-const THEME_ID = "preset-redvern";
 const THEME_FLAG = "redvern.theme.v1";
 
 function stored(): unknown {
@@ -22,6 +22,24 @@ function stored(): unknown {
   }
 }
 
+// Add the Redvern look once. A later removal stays removed. If the user
+// already picked a theme, add ours switched off so it does not stack.
+function seedTheme(value: ReturnType<typeof defaults>): void {
+  try {
+    if (localStorage.getItem(THEME_FLAG)) return;
+    if (!value.themes.some(theme => theme.id === REDVERN_THEME_ID)) {
+      value.themes.push({
+        id: REDVERN_THEME_ID,
+        name: "Redvern",
+        enabled: !value.themes.some(theme => theme.enabled),
+        css: ""
+      });
+      localStorage.setItem(KEY, JSON.stringify(value));
+    }
+    localStorage.setItem(THEME_FLAG, "1");
+  } catch {}
+}
+
 function initial() {
   let value: ReturnType<typeof defaults>;
   try {
@@ -29,22 +47,7 @@ function initial() {
   } catch {
     value = defaults();
   }
-  // Add the Redvern look once. A later removal stays removed. If the user
-  // already picked a theme, add ours switched off so it does not stack.
-  try {
-    if (!localStorage.getItem(THEME_FLAG)) {
-      if (!value.themes.some(theme => theme.id === THEME_ID)) {
-        value.themes.push({
-          id: THEME_ID,
-          name: "Redvern",
-          enabled: !value.themes.some(theme => theme.enabled),
-          css: ""
-        });
-        localStorage.setItem(KEY, JSON.stringify(value));
-      }
-      localStorage.setItem(THEME_FLAG, "1");
-    }
-  } catch {}
+  seedTheme(value);
   return value;
 }
 
