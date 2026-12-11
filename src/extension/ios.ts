@@ -11,7 +11,7 @@ import { defaults, validateSettings } from "../settings/schema";
 // bundle for the mods. Settings live in WebKit local storage for flackle.com,
 // so plugins, themes and QuickCSS survive an app restart.
 const KEY = "redvern.settings";
-const THEME_FLAG = "redvern.theme.v1";
+const THEME_FLAG = "redvern.theme.v2";
 
 function stored(): unknown {
   try {
@@ -22,18 +22,14 @@ function stored(): unknown {
   }
 }
 
-// Add the Redvern look once. A later removal stays removed. If the user
-// already picked a theme, add ours switched off so it does not stack.
-function seedTheme(value: ReturnType<typeof defaults>): void {
+// 1.0.14 turned the Redvern theme on by default. Turn that copy off once so
+// the app opens with Flackle's own look. The preset stays in Themes.
+function settleTheme(value: ReturnType<typeof defaults>): void {
   try {
     if (localStorage.getItem(THEME_FLAG)) return;
-    if (!value.themes.some(theme => theme.id === REDVERN_THEME_ID)) {
-      value.themes.push({
-        id: REDVERN_THEME_ID,
-        name: "Redvern",
-        enabled: !value.themes.some(theme => theme.enabled),
-        css: ""
-      });
+    const theme = value.themes.find(entry => entry.id === REDVERN_THEME_ID);
+    if (theme?.enabled) {
+      theme.enabled = false;
       localStorage.setItem(KEY, JSON.stringify(value));
     }
     localStorage.setItem(THEME_FLAG, "1");
@@ -47,7 +43,7 @@ function initial() {
   } catch {
     value = defaults();
   }
-  seedTheme(value);
+  settleTheme(value);
   return value;
 }
 
