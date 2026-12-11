@@ -23,7 +23,7 @@ export default {
   id: "developer-badge",
   name: "Developer badge",
   description: "Shows the Redvern developer badge next to the Redvern developers' names.",
-  version: "1.1.1",
+  version: "1.1.4",
   author: "redvern",
   tags: ["Chat"],
   enabledByDefault: true,
@@ -33,47 +33,94 @@ export default {
       .${BADGE} img { display: block; width: 18px; height: 18px; }
     `);
     const textOf = (node: HTMLElement): string => (node.textContent ?? "").trim();
-    let clicked: { id: string; name: string; at: number } | null = null;
+    const namesOf = (node: HTMLElement): string[] => {
+      const names = new Set<string>();
+      const add = (value: string): void => {
+        const text = value.trim().replace(/^@+/, "");
+        if (text) names.add(text);
+      };
+      for (const element of [node, ...node.querySelectorAll("span, p, button")]) add(element.textContent ?? "");
+      return [...names];
+    };
+    const usernameOf = (node: HTMLElement): string => {
+      const line = [...node.querySelectorAll<HTMLElement>("p, span")].find(element => textOf(element).startsWith("@"));
+      const text = line ? textOf(line) : textOf(node).startsWith("@") ? textOf(node) : "";
+      return text.replace(/^@+/, "").split(/\s+/)[0] ?? "";
+    };
+    let clicked: { id: string; names: string[]; username: string; at: number } | null = null;
+
+    const isProfileCard = (card: HTMLElement): boolean => {
+      if (card.querySelector('textarea[placeholder^="Message @"]')) return true;
+      return [...card.querySelectorAll("button")].some(button => textOf(button) === "View Full Profile");
+    };
 
     // The message header has one trigger on the avatar and one on the name.
     // Only the name trigger has text, so the avatar cannot add a second badge.
+    // A member row is one trigger around the avatar and the two name lines,
+    // so its badge goes inside the name line. Mentions start with "@" and
+    // get no badge.
     api.observe("[data-user-card-trigger]", node => {
       const id = node.getAttribute("data-user-card-trigger") ?? "";
       if (!DEVELOPERS.has(id)) return;
-      if (!textOf(node)) return;
-      const parent = node.parentElement;
-      if (parent?.querySelector(`:scope > .${BADGE}`)) return;
+      const text = textOf(node);
+      if (!text || text.startsWith("@")) return;
+      const username = [...node.querySelectorAll("p")].find(line => textOf(line).startsWith("@"));
+      const nameLine = username?.previousElementSibling;
+      const memberRow = !!username && nameLine instanceof HTMLElement;
+      if (memberRow ? !!nameLine.querySelector(`.${BADGE}`) : !!node.parentElement?.querySelector(`:scope > .${BADGE}`)) return;
       const mark = makeBadge();
       const hide = tooltip(mark, LABEL);
-      node.insertAdjacentElement("afterend", mark);
+      if (memberRow) nameLine.append(mark);
+      else node.insertAdjacentElement("afterend", mark);
       return () => {
         hide();
         mark.remove();
       };
     });
 
-    const idForName = (text: string): string => {
-      if (clicked && Date.now() - clicked.at < 2500 && clicked.name === text) return clicked.id;
+    const idForName = (text: string, username: string): string => {
+      if (clicked && Date.now() - clicked.at < 2500) {
+        if (clicked.username && username) {
+          if (clicked.username === username) return clicked.id;
+        } else if (clicked.names.includes(text)) {
+          return clicked.id;
+        }
+      }
       for (const trigger of document.querySelectorAll<HTMLElement>("[data-user-card-trigger]")) {
         const candidate = trigger.getAttribute("data-user-card-trigger") ?? "";
-        if (candidate && DEVELOPERS.has(candidate) && textOf(trigger) === text) return candidate;
+        if (!candidate || !DEVELOPERS.has(candidate)) continue;
+        const known = usernameOf(trigger);
+        const match = username ? known === username : namesOf(trigger).includes(text);
+        if (match) return candidate;
       }
       return "";
     };
 
     const cardMarks = new WeakMap<HTMLElement, HTMLElement>();
-    const cardText = new WeakMap<HTMLElement, string>();
+    const cardKeys = new WeakMap<HTMLElement, string>();
+    const madeMarks = new Set<HTMLElement>();
+    const cardUsername = (name: HTMLElement): string => {
+      const row = name.nextElementSibling;
+      if (!(row instanceof HTMLElement)) return "";
+      const line = [...row.querySelectorAll<HTMLElement>("p, span")].find(element => textOf(element).startsWith("@"));
+      return line ? textOf(line).replace(/^@+/, "").split(/\s+/)[0] ?? "" : "";
+    };
     const cardBadge = (name: HTMLElement): void => {
       const text = textOf(name);
+      const username = cardUsername(name);
+      const key = `${text}\u0000${username}`;
       const mark = cardMarks.get(name);
       if (mark) {
-        if (cardText.get(name) === text) return;
+        if (cardKeys.get(name) === key) return;
         mark.remove();
+        madeMarks.delete(mark);
         cardMarks.delete(name);
-        cardText.delete(name);
+        cardKeys.delete(name);
       }
       if (!text) return;
-      const id = idForName(text);
+      const card = name.closest<HTMLElement>('[class*="rounded-2xl"]');
+      if (!card || !isProfileCard(card)) return;
+      const id = idForName(text, username);
       if (!id) return;
       const row = name.nextElementSibling;
       const next = makeBadge();
@@ -81,7 +128,8 @@ export default {
       if (row instanceof HTMLElement && row.classList.contains("flex")) row.append(next);
       else name.insertAdjacentElement("afterend", next);
       cardMarks.set(name, next);
-      cardText.set(name, text);
+      cardKeys.set(name, key);
+      madeMarks.add(next);
     };
 
     const scan = (root: ParentNode): void => {
@@ -91,15 +139,10 @@ export default {
 
     const cards = new MutationObserver(records => {
       for (const record of records) {
-        const target = record.target;
-        if (record.type === "characterData" && target.parentElement instanceof HTMLElement && target.parentElement.matches("p.text-xl.font-semibold")) {
-          cardBadge(target.parentElement);
-          continue;
-        }
-        if (target instanceof HTMLElement && target.matches("p.text-xl.font-semibold")) {
-          cardBadge(target);
-          continue;
-        }
+        const element = record.target instanceof Element ? record.target : record.target.parentElement;
+        const card = element?.closest<HTMLElement>('[class*="rounded-2xl"]');
+        const name = card?.querySelector<HTMLElement>("p.text-xl.font-semibold");
+        if (name) cardBadge(name);
         for (const node of record.addedNodes) {
           if (node instanceof HTMLElement) scan(node);
         }
@@ -107,7 +150,11 @@ export default {
     });
     cards.observe(document.body, { childList: true, subtree: true, characterData: true });
     scan(document);
-    resources.add(() => cards.disconnect());
+    resources.add(() => {
+      cards.disconnect();
+      for (const mark of madeMarks) mark.remove();
+      madeMarks.clear();
+    });
 
     const remember = (event: Event): void => {
       const target = event.target;
@@ -115,7 +162,7 @@ export default {
       const trigger = target.closest("[data-user-card-trigger]");
       if (!(trigger instanceof HTMLElement)) return;
       const id = trigger.getAttribute("data-user-card-trigger") ?? "";
-      clicked = DEVELOPERS.has(id) ? { id, name: textOf(trigger), at: Date.now() } : null;
+      clicked = DEVELOPERS.has(id) ? { id, names: namesOf(trigger), username: usernameOf(trigger), at: Date.now() } : null;
     };
     document.addEventListener("pointerdown", remember, true);
     document.addEventListener("click", remember, true);
