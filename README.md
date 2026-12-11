@@ -16,6 +16,7 @@ few extra bits.
 - a join button for the flackle server, top of the redvern settings
 - browser extention and userscript build from the same code
 - account switcher in the profile menu, keeps both accounts signed in
+- automatic updates: redvern and flackle check for a newer build and install it on the next start
 
 ## setup
 
@@ -39,6 +40,12 @@ the installer puts everything in `%LOCALAPPDATA%\Redvern` and sets one user vari
 if a flackle window was already open before the install, close it and open it again. if redvern ever
 does not show up, run `Redvern.cmd` from this folder and it starts the app, or brings the open window
 back to the front. whats going on goes in `%LOCALAPPDATA%\Redvern\launcher.log`.
+
+## updates
+
+redvern checks its github releases and flackle checks flackle.com for a newer build. a newer setup
+downloads in the background and installs the next time you start redvern, while flackle is closed.
+the updates card on the overview page shows both versions, and you can check or update from there.
 
 ## accounts
 
