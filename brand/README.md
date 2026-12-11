@@ -10,6 +10,9 @@ for history, not for shipping.
 
 - `mark.svg` and `png/mark-*.png`: the bird on its own, transparent. use it where the background is yours.
 - `tile.svg` and `png/tile-*.png`: the bird on the dark rounded tile. use it for avatars and app icons.
+- `v3/discord.svg` and `v3/png/discord-*`: the bird on a full dark square. use it for the discord
+  server picture, so no white corner can show.
+- `discord-banner.svg`, `discord-banner.png` and `discord-banner@2x.png`: the 960x540 banner.
 - `wordmark.svg` and `png/wordmark-*`: bird plus the name in dark text, for light backgrounds.
 - `wordmark-light.svg` and `png/wordmark-light-*`: the same, with light text, for dark backgrounds.
 

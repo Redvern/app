@@ -10,11 +10,13 @@ why a hummingbird: flackle is the bird you open. redvern is the small one that h
 
 - `mark.svg` and `png/mark-*.png`: the bird on its own, transparent. for layouts.
 - `tile.svg` and `png/tile-*.png`: the bird on the dark tile. for avatars and app icons.
+- `discord.svg` and `png/discord-*`: the bird on a full dark square. for the discord server picture,
+  so the round crop never shows a corner.
 - `wordmark.svg` and `png/wordmark-*`: mark plus the name in dark text, for light backgrounds.
 - `wordmark-light.svg` and `png/wordmark-light-*`: the same with light text, for dark backgrounds.
 
-`png/` has 1024, 512, 256 and 128 for the mark and the tile, 32 for a favicon, and 940 plus 1880
-(2x) for the wordmarks.
+`png/` has 1024, 512, 256 and 128 for the mark and the tile, 32 for a favicon, 1024, 512, 256 and
+128 for the discord icon, and 940 plus 1880 (2x) for the wordmarks.
 
 ## colours
 
@@ -30,3 +32,6 @@ the bird is 620 wide and 572 tall in the 1024 canvas. the tile draws it 1.2 time
 so it keeps up with flackles icon in the taskbar. the beak is 46 units at the base and the eye is a
 40 unit diamond, so both still show at 48. the eye is a cut out, so it takes the colour behind it,
 the same way flackles icon does.
+
+the tile pngs are transparent outside the rounded tile, not white. the discord pngs are dark all the
+way to the edge, so a square or round crop never finds a white corner.
