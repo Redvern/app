@@ -1,5 +1,6 @@
 import type { Bridge } from "../api/types";
 import type { SettingsStore } from "../settings/settingsStore";
+import redvern from "../themes/redvern.css";
 import modTheme from "../themes/modTheme.css";
 import midnight from "../themes/midnight.css";
 import forest from "../themes/forest.css";
@@ -7,6 +8,10 @@ import rose from "../themes/rose.css";
 import sand from "../themes/sand.css";
 import compact from "../themes/compact.css";
 export const presets = [{
+  id: "preset-redvern",
+  name: "Redvern",
+  css: redvern
+}, {
   id: "preset-liquid-glass",
   name: "Liquid Glass",
   css: modTheme

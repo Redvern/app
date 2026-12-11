@@ -10,6 +10,8 @@ import { defaults, validateSettings } from "../settings/schema";
 // bundle for the mods. Settings live in WebKit local storage for flackle.com,
 // so plugins, themes and QuickCSS survive an app restart.
 const KEY = "redvern.settings";
+const THEME_ID = "preset-redvern";
+const THEME_FLAG = "redvern.theme.v1";
 
 function stored(): unknown {
   try {
@@ -21,11 +23,29 @@ function stored(): unknown {
 }
 
 function initial() {
+  let value: ReturnType<typeof defaults>;
   try {
-    return validateSettings(stored() ?? defaults());
+    value = validateSettings(stored() ?? defaults());
   } catch {
-    return defaults();
+    value = defaults();
   }
+  // Add the Redvern look once. A later removal stays removed. If the user
+  // already picked a theme, add ours switched off so it does not stack.
+  try {
+    if (!localStorage.getItem(THEME_FLAG)) {
+      if (!value.themes.some(theme => theme.id === THEME_ID)) {
+        value.themes.push({
+          id: THEME_ID,
+          name: "Redvern",
+          enabled: !value.themes.some(theme => theme.enabled),
+          css: ""
+        });
+        localStorage.setItem(KEY, JSON.stringify(value));
+      }
+      localStorage.setItem(THEME_FLAG, "1");
+    }
+  } catch {}
+  return value;
 }
 
 const sheets = new Map<string, CSSStyleSheet>();
