@@ -768,6 +768,7 @@
 .fm-overview .fm-update-state[data-ready="true"] {
   color: var(--ui-text-accent);
 }
+.fm-overview .fm-update-row [hidden] { display: none; }
 .fm-overview .fm-updates-card .fm-ghost {
   align-self: flex-start;
   margin-top: 8px;
