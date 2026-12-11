@@ -137,7 +137,7 @@ export function bootstrap(config: BootstrapConfig, send: (request: {
     });
     if (stopped) return;
     extensions = new Extensions();
-    await mobileMode(extensions.scope("mobile", mobile), mobile).catch(error => log("mobile", "Mobile layout failed", error));
+    if (config.mobileMode !== false) await mobileMode(extensions.scope("mobile", mobile), mobile).catch(error => log("mobile", "Mobile layout failed", error));
     await manager.initialize();
     panel = await createSettingsPanel(manager, store, customCss, themes, config, bridge, extensions);
     handle.ready = true;

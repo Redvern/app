@@ -169,6 +169,7 @@ export interface BootstrapConfig {
   session: string;
   binding: string;
   settings: Settings;
+  mobileMode?: boolean;
 }
 export interface RuntimeHandle {
   ready: boolean;

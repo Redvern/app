@@ -70,7 +70,8 @@ the release ships from three repos and the profile.
    github release.
 3. in `Jewckle/android`, bump `versionCode` and `versionName` in `app/build.gradle`, then push `main`.
    the workflow builds the apk and publishes the release.
-4. in `Jewckle/ios`, bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
+4. in `Jewckle/ios`, run `npm run buildIos` in `Jewckle/app` and copy `dist/RedvernMods.js` to
+   `Redvern/RedvernMods.js`, bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
    `Redvern.xcodeproj/project.pbxproj`, then push `main`. the workflow builds the ipa and publishes
    the release.
 5. in `Jewckle/.github`, update the versions and the previews in `profile/README.md`, then push.

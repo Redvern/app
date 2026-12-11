@@ -8,6 +8,7 @@
   "scripts": {
     "build": "node scripts/build/build.mjs",
     "buildWeb": "node scripts/build/buildWeb.mjs",
+    "buildIos": "node scripts/build/buildIos.mjs",
     "watch": "pnpm build --watch",
     "watchWeb": "pnpm buildWeb --watch",
     "start": "node scripts/start-flackle.mjs",
