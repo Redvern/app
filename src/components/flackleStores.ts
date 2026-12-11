@@ -15,7 +15,7 @@ export function flackleExport<T>(needle: string, accept: (value: unknown, name: 
   if (!chunks) return undefined;
   let require = runtimes.get(chunks);
   if (!require) {
-    chunks.push?.([[Symbol("jewckle")], {}, (found: Require) => {
+    chunks.push?.([[Symbol("redvern")], {}, (found: Require) => {
       require = found;
     }]);
     if (!require) return undefined;

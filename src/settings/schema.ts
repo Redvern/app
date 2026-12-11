@@ -20,7 +20,7 @@ export function identifier(value: unknown): value is string {
   return typeof value === "string" && /^[a-z][a-z0-9-]{0,63}$/.test(value);
 }
 export function validateSettings(value: unknown): Settings {
-  if (!isRecord(value) || value.schema !== 1 || !isRecord(value.plugins) || !isRecord(value.css)) throw new Error("Invalid Jewckle settings schema");
+  if (!isRecord(value) || value.schema !== 1 || !isRecord(value.plugins) || !isRecord(value.css)) throw new Error("Invalid Redvern settings schema");
   const css = value.css;
   if (typeof css.enabled !== "boolean" || typeof css.text !== "string" || css.text.length > 524288 || typeof css.filename !== "string" || css.filename.length > 256) throw new Error("Invalid custom CSS settings (limit: 512 KiB)");
   const plugins: Settings["plugins"] = Object.create(null) as Settings["plugins"];

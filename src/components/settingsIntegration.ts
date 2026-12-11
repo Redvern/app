@@ -67,7 +67,7 @@ export class SettingsIntegration {
     group.className = "fm-native-navigation";
     const nativeHeading = nav.querySelector<HTMLElement>('[class*="select-none"][class*="text-xs"]');
     const title = nativeHeading?.cloneNode(false) as HTMLElement | undefined ?? document.createElement("p");
-    title.textContent = "Jewckle";
+    title.textContent = "Redvern";
     group.append(title);
     const current = nav.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.style.backgroundColor;
     if (current) group.style.setProperty("--fm-selected", current);
@@ -118,7 +118,7 @@ export class SettingsIntegration {
     }
     this.active = section;
     for (const tab of this.dialog!.querySelectorAll<HTMLElement>('[role="tab"]')) tab.setAttribute("aria-selected", String(tab.id === `fm-tab-${section}`));
-    this.header.textContent = this.sections.find(entry => entry.id === section)?.label ?? "Jewckle";
+    this.header.textContent = this.sections.find(entry => entry.id === section)?.label ?? "Redvern";
     this.headerIcon?.remove();
     const nativeIcon = this.nativeHeaderIcon ?? this.header.previousElementSibling;
     const icon = this.navigation.querySelector(`#fm-tab-${section} .fm-nav-icon`)?.cloneNode(true);

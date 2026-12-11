@@ -25,7 +25,7 @@ export function overviewPage(manager: PluginManager, store: SettingsStore, custo
   const header = element("section", "fm-section fm-identity");
   const brand = element("div", "fm-brand");
   const name = element("div");
-  name.append(element("h3", "", "Jewckle"), element("p", "fm-version", `Version ${config.version} · Flackle ${config.hostVersion}`));
+  name.append(element("h3", "", "Redvern"), element("p", "fm-version", `Version ${config.version} · Flackle ${config.hostVersion}`));
   brand.append(brandIcon(48, "fm-brand-mark"), name);
   const summary = element("p", "fm-summary");
   const actionsRow = element("div", "fm-actions");
@@ -42,7 +42,7 @@ export function overviewPage(manager: PluginManager, store: SettingsStore, custo
   root.append(header);
   const invite = element("section", "fm-invite");
   const inviteText = element("div", "fm-invite-text");
-  inviteText.append(element("h3", "", "Join our Flackle server"), element("p", "", "Say hi, share your setup and hear what is coming next for Jewckle."), element("span", "fm-invite-link", inviteUrl.replace(/^https?:\/\//, "")));
+  inviteText.append(element("h3", "", "Join our Flackle server"), element("p", "", "Say hi, share your setup and hear what is coming next for Redvern."), element("span", "fm-invite-link", inviteUrl.replace(/^https?:\/\//, "")));
   invite.append(inviteText, button("Join server", () => openExternal(inviteUrl, actions.notify), "fm-primary", "external"));
   root.append(invite);
   const settings = element("section", "fm-section");
@@ -69,12 +69,12 @@ export function overviewPage(manager: PluginManager, store: SettingsStore, custo
       settings.toolbox = value;
     }), false);
   });
-  settings.append(settingRow("Toolbox location", "Where the Jewckle button appears. When hidden, open Jewckle from Flackle settings or Ctrl+Shift+V.", location.root));
+  settings.append(settingRow("Toolbox location", "Where the Redvern button appears. When hidden, open Redvern from Flackle settings or Ctrl+Shift+V.", location.root));
   root.append(settings);
   if (sync) root.append(sync());
   const shortcuts = element("section", "fm-section fm-shortcuts");
   shortcuts.append(element("h3", "fm-section-title", "Keyboard shortcuts"));
-  for (const [label, combination] of [["Open Jewckle settings", ["Ctrl", "Shift", "V"]], ["Open command palette", ["Ctrl", "Shift", "P"]]] as const) shortcuts.append(settingRow(label, "", keys(combination)));
+  for (const [label, combination] of [["Open Redvern settings", ["Ctrl", "Shift", "V"]], ["Open command palette", ["Ctrl", "Shift", "P"]]] as const) shortcuts.append(settingRow(label, "", keys(combination)));
   root.append(shortcuts);
   const update = (): void => {
     const states = manager.status();

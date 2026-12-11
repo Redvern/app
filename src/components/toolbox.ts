@@ -27,19 +27,19 @@ export function createToolbox(manager: PluginManager, store: SettingsStore, cust
   button.id = "fm-toolbox-button";
   button.type = "button";
   if (!window.__TAURI_INTERNALS__) button.dataset.web = "";
-  button.setAttribute("aria-label", "Jewckle Toolbox");
+  button.setAttribute("aria-label", "Redvern Toolbox");
   button.setAttribute("aria-haspopup", "menu");
   button.setAttribute("aria-expanded", "false");
   button.setAttribute("aria-controls", "fm-toolbox-menu");
-  button.append(brandGlyph(), element("span", "fm-toolbox-label", "Jewckle"), uiIcon("arrow", 14));
+  button.append(brandGlyph(), element("span", "fm-toolbox-label", "Redvern"), uiIcon("arrow", 14));
   const menu = element("div");
   menu.id = "fm-toolbox-menu";
   menu.hidden = true;
   menu.setAttribute("role", "menu");
-  menu.setAttribute("aria-label", "Jewckle Toolbox");
+  menu.setAttribute("aria-label", "Redvern Toolbox");
   const status = element("p", "fm-menu-status");
   status.setAttribute("role", "status");
-  const hideTip = tooltip(button, "Jewckle Toolbox", () => ["panel", "profile"].includes(button.dataset.placement ?? "") ? "above" : "below", () => menu.hidden === true);
+  const hideTip = tooltip(button, "Redvern Toolbox", () => ["panel", "profile"].includes(button.dataset.placement ?? "") ? "above" : "below", () => menu.hidden === true);
   const unmount = mountToolbox(button, store);
   document.body.append(menu);
   let disposed = false;
@@ -177,7 +177,7 @@ export function createToolbox(manager: PluginManager, store: SettingsStore, cust
       icon: section,
       meta
     });
-    trigger.dataset.menuKey = `Jewckle Toolbox:${label}`;
+    trigger.dataset.menuKey = `Redvern Toolbox:${label}`;
     trigger.setAttribute("aria-haspopup", "menu");
     trigger.setAttribute("aria-expanded", "false");
     trigger.append(uiIcon("arrow", 14));
@@ -238,9 +238,9 @@ export function createToolbox(manager: PluginManager, store: SettingsStore, cust
     const enabled = states.filter(state => state.active).length;
     const saved = store.value;
     const header = element("div", "fm-menu-header");
-    const wordmark = element("span", "fm-menu-wordmark", "Jewckle");
+    const wordmark = element("span", "fm-menu-wordmark", "Redvern");
     wordmark.setAttribute("role", "img");
-    wordmark.setAttribute("aria-label", "Jewckle");
+    wordmark.setAttribute("aria-label", "Redvern");
     header.append(wordmark, ...(version ? [element("span", "fm-menu-version", `v${version}`)] : []));
     menu.append(header);
     heading(menu, "Customize");

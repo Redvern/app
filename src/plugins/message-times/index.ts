@@ -6,7 +6,7 @@ export default {
   name: "Message times",
   description: "Hover a message to see when it was sent, and how long ago that was.",
   version: "1.0.0",
-  author: "jewckle",
+  author: "redvern",
   tags: ["Chat"],
   enabledByDefault: false,
   settings: {

@@ -20,7 +20,7 @@ export function serve(ask: (method: string, payload: unknown) => Promise<unknown
     config.then(value => post({
       type: "config",
       config: value
-    }), error => console.error("[Jewckle:extension] Could not load settings:", error));
+    }), error => console.error("[Redvern:extension] Could not load settings:", error));
   };
   window.addEventListener("message", event => {
     const data: unknown = event.data;

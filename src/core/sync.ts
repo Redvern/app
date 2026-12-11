@@ -98,7 +98,7 @@ export async function open(blob: string, aes: CryptoKey): Promise<Settings> {
     throw new Error("Couldn't decrypt the synced data. Was it made with a different recovery key?");
   }
   const value: unknown = JSON.parse(new TextDecoder().decode(await pipe(plain, new DecompressionStream("gzip"), maxPlain)));
-  if (isRecord(value) && typeof value.schema === "number" && value.schema > 1) throw new Error("These settings were saved by a newer Jewckle. Update Jewckle on this device first.");
+  if (isRecord(value) && typeof value.schema === "number" && value.schema > 1) throw new Error("These settings were saved by a newer Redvern. Update Redvern on this device first.");
   return validateSettings(value);
 }
 interface Saved {

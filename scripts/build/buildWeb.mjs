@@ -18,7 +18,7 @@ await writeFile("dist/extension/adblock.js", `if(${embed}&&${insideFlackle}){${a
 await buildOrWatchAll([{
   ...rendererOpts,
   entryPoints: ["src/extension/page.ts"],
-  outfile: "dist/extension/jewckle.js"
+  outfile: "dist/extension/redvern.js"
 }, {
   ...commonOpts,
   entryPoints: ["src/extension/content.ts"],
@@ -35,7 +35,7 @@ await buildOrWatchAll([{
   target: "chrome120"
 }]);
 if (!IS_WATCH) {
-  const meta = ["// ==UserScript==", "// @name         Jewckle", "// @description  Flackle client mod, userscript version", `// @version      ${VERSION}`, "// @license      GPL-3.0-or-later", "// @match        https://flackle.com/*", "// @run-at       document-start", "// @noframes", "// @inject-into  page", "// @sandbox      JavaScript", "// @grant        GM_getValue", "// @grant        GM_setValue", "// @grant        GM_xmlhttpRequest", "// @grant        unsafeWindow", "// @connect      translate-pa.googleapis.com", "// @connect      sponsor.ajay.app", "// @connect      www.youtube.com", "// ==/UserScript==", ""].join("\n");
+  const meta = ["// ==UserScript==", "// @name         Redvern", "// @description  Flackle client mod, userscript version", `// @version      ${VERSION}`, "// @license      GPL-3.0-or-later", "// @match        https://flackle.com/*", "// @run-at       document-start", "// @noframes", "// @inject-into  page", "// @sandbox      JavaScript", "// @grant        GM_getValue", "// @grant        GM_setValue", "// @grant        GM_xmlhttpRequest", "// @grant        unsafeWindow", "// @connect      translate-pa.googleapis.com", "// @connect      sponsor.ajay.app", "// @connect      www.youtube.com", "// ==/UserScript==", ""].join("\n");
   const bundle = async options => (await build({
     ...options,
     banner: {},
@@ -56,9 +56,9 @@ if (!IS_WATCH) {
     ...rendererOpts,
     entryPoints: ["src/extension/page.ts"]
   })]);
-  await writeFile("dist/Jewckle.meta.js", meta);
-  await writeFile("dist/Jewckle.user.js", `${meta}\n${header}\n${host}${page}`);
-  console.info("Wrote dist/Jewckle.user.js");
+  await writeFile("dist/Redvern.meta.js", meta);
+  await writeFile("dist/Redvern.user.js", `${meta}\n${header}\n${host}${page}`);
+  console.info("Wrote dist/Redvern.user.js");
 }
 if (!IS_WATCH && process.platform === "win32") {
   await rm("dist/extension.zip", {

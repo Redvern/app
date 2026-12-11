@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 232" width="940" height="232" role="img" aria-label="Jewckle">
-  <title>Jewckle</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 232" width="940" height="232" role="img" aria-label="Redvern">
+  <title>Redvern</title>
   <g transform="translate(124 116) scale(0.31935) translate(-535 -506) translate(-45 0)">
     <path d="M470 600 L318 690 L362 726 L500 626 Z" fill="#B8242C"/>
     <path d="M448 640 L292 756 L340 792 L482 668 Z" fill="#A81F27"/>
@@ -15,5 +15,5 @@
       <path d="M662 362 L682 382 L662 402 L642 382 Z" fill="#000"/>
     </mask>
   </g>
-  <text x="264" y="166" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="196" font-weight="700" letter-spacing="-5" textLength="647" lengthAdjust="spacingAndGlyphs" fill="#F4F6F8">jewckle</text>
+  <text x="264" y="166" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="196" font-weight="700" letter-spacing="-5" textLength="647" lengthAdjust="spacingAndGlyphs" fill="#F4F6F8">redvern</text>
 </svg>

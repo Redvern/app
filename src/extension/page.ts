@@ -47,7 +47,7 @@ if (location.origin === "https://flackle.com" && window.top === window) {
     const data: unknown = event.data;
     if (event.source !== window || !isRecord(data) || data.channel !== channel) return;
     if (data.type === "config" && isRecord(data.config)) start(data.config);
-    if (data.type === "reply" && typeof data.id === "number") window.__JEWCKLE__?.resolve(data.id, typeof data.error === "string" ? data.error : null, data.result);
+    if (data.type === "reply" && typeof data.id === "number") window.__REDVERN__?.resolve(data.id, typeof data.error === "string" ? data.error : null, data.result);
   });
   post({
     type: "ready"

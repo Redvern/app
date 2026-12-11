@@ -1,6 +1,6 @@
 // Sets the taskbar icon of the open Flackle window.
 //
-// Jewckle runs inside Flackle, so the window belongs to flackle-desktop.exe and
+// Redvern runs inside Flackle, so the window belongs to flackle-desktop.exe and
 // its icon comes from that exe. WM_SETICON swaps the icon for this window only.
 // The handles must stay loaded for as long as the window lives, so this helper
 // stays in the background and exits when Flackle closes.

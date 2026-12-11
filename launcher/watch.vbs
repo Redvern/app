@@ -1,7 +1,7 @@
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 folder = fso.GetParentFolderName(WScript.ScriptFullName)
-script = folder & "\jewckle.mjs"
+script = folder & "\redvern.mjs"
 node = folder & "\node.exe"
 If Not fso.FileExists(node) Then node = "node.exe"
 If Not fso.FileExists(script) Then WScript.Quit 0

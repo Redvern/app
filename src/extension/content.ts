@@ -4,7 +4,7 @@ serve(async (method, payload) => {
     method,
     payload
   });
-  if (!Array.isArray(response)) throw new Error("Jewckle's background script did not answer");
+  if (!Array.isArray(response)) throw new Error("Redvern's background script did not answer");
   if (typeof response[0] === "string") throw new Error(response[0]);
   return response[1];
 }, chrome.runtime.getManifest().version);

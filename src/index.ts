@@ -1,8 +1,8 @@
 import { bootstrap } from "./bootstrap";
-const config = window.__JEWCKLE_CONFIG__;
+const config = window.__REDVERN_CONFIG__;
 if (config && location.origin === "https://flackle.com" && window.__TAURI_INTERNALS__ && window.top === window) bootstrap(config, request => {
   const binding: unknown = Reflect.get(window, config.binding);
-  if (typeof binding !== "function") throw new Error("Jewckle native bridge is unavailable");
+  if (typeof binding !== "function") throw new Error("Redvern native bridge is unavailable");
   binding(JSON.stringify(request));
 }, call => ({
   save: settings => call("save", settings),

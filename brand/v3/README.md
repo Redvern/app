@@ -1,10 +1,10 @@
-# jewckle logo, v3
+# redvern logo, v3
 
-a hummingbird cut like a stone. flackles colours and flackles dark tile, but the bird is jewckles
+a hummingbird cut like a stone. flackles colours and flackles dark tile, but the bird is redvern's
 own: long beak, the wing up, and a forked tail. the body is split into flat red facets and the eye
 is a small diamond, so it reads as a jewel from across the room and still sits next to flackles icon.
 
-why a hummingbird: flackle is the bird you open. jewckle is the small one that hovers next to it.
+why a hummingbird: flackle is the bird you open. redvern is the small one that hovers next to it.
 
 ## files
 

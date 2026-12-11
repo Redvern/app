@@ -12,7 +12,7 @@ export default {
   name: "Profile links",
   description: "Right-click a user to copy their ID or open their profile in your browser.",
   version: "1.1.0",
-  author: "jewckle",
+  author: "redvern",
   tags: ["Chat", "Utility"],
   enabledByDefault: false,
   settings: {

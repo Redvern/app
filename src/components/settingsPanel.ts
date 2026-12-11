@@ -53,7 +53,7 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
     origin: location.origin,
     plugins: manager.status(),
     commands: extensions.commands.count,
-    performance: window.__JEWCKLE__?.metrics(),
+    performance: window.__REDVERN__?.metrics(),
     themes: store.value.themes.map(theme => ({
       name: theme.name,
       enabled: theme.enabled
@@ -84,7 +84,7 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
     }, sync && (() => syncSection(sync, store, run, message => extensions.notices.notify(message))));
     const root = element("div", "fm-page");
     if (section === "notifications") {
-      root.append(heading("Notification Log", "Recent Jewckle notifications for this session. Flackle notifications are untouched."));
+      root.append(heading("Notification Log", "Recent Redvern notifications for this session. Flackle notifications are untouched."));
       const list = element("section", "fm-log");
       for (const notice of [...extensions.notices.entries].reverse()) {
         const row = element("div", "fm-log-entry");
@@ -96,7 +96,7 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
       }
       if (!extensions.notices.entries.length) {
         const empty = element("div", "fm-empty");
-        empty.append(element("p", "fm-empty-title", "No notifications yet"), element("p", "", "Messages from Jewckle and its plugins will appear here."));
+        empty.append(element("p", "fm-empty-title", "No notifications yet"), element("p", "", "Messages from Redvern and its plugins will appear here."));
         list.append(empty);
       }
       root.append(list);
@@ -113,8 +113,8 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
       const actions = element("div", "fm-actions");
       actions.append(copy, button("Command palette", () => extensions.commands.open(), "fm-ghost", "commands"));
       const states = manager.status();
-      const metrics = window.__JEWCKLE__?.metrics();
-      const values: [string, string][] = [["Jewckle", config.version], ["Flackle", config.hostVersion], ["Runtime", runtime], ["Origin", location.origin], ["Startup", metrics?.startupMs == null ? "—" : `${metrics.startupMs.toFixed(1)} ms`], ["Plugins", `${states.filter(state => state.active).length} active of ${states.length}`], ["Commands", String(extensions.commands.count)], ["Themes", `${store.value.themes.filter(theme => theme.enabled).length} active of ${store.value.themes.length}`], ["DOM observer", metrics?.dom ? `${metrics.dom.batches} batches · ${metrics.dom.queries} queries · ${metrics.dom.attachments} attachments` : "—"]];
+      const metrics = window.__REDVERN__?.metrics();
+      const values: [string, string][] = [["Redvern", config.version], ["Flackle", config.hostVersion], ["Runtime", runtime], ["Origin", location.origin], ["Startup", metrics?.startupMs == null ? "—" : `${metrics.startupMs.toFixed(1)} ms`], ["Plugins", `${states.filter(state => state.active).length} active of ${states.length}`], ["Commands", String(extensions.commands.count)], ["Themes", `${store.value.themes.filter(theme => theme.enabled).length} active of ${store.value.themes.length}`], ["DOM observer", metrics?.dom ? `${metrics.dom.batches} batches · ${metrics.dom.queries} queries · ${metrics.dom.attachments} attachments` : "—"]];
       const list = element("dl", "fm-facts");
       for (const [label, value] of values) list.append(element("dt", "", label), element("dd", "", value));
       const failures = states.filter(state => state.error);
@@ -131,7 +131,7 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
   };
   const integration = new SettingsIntegration([{
     id: "overview",
-    label: "Jewckle"
+    label: "Redvern"
   }, {
     id: "plugins",
     label: "Plugins"
@@ -164,7 +164,7 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
   window.addEventListener("keydown", shortcut);
   const unregister = extensions.commands.register("core", {
     id: "open-settings",
-    label: "Open Jewckle settings",
+    label: "Open Redvern settings",
     description: "Manage plugins, themes and QuickCSS",
     icon: "overview",
     run: () => open()

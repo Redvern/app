@@ -18,7 +18,7 @@ function importer(label: string, accept: (file: File) => void): HTMLInputElement
 }
 export function themePage(section: "themes" | "css", themes: Themes, customCss: CustomCss, store: SettingsStore, run: RunAction, external?: () => Promise<void>): HTMLElement {
   const root = element("div", "fm-page");
-  root.append(heading(section === "themes" ? "Themes" : "QuickCSS", section === "themes" ? "Import local CSS themes. Each theme can be enabled independently." : "Edit CSS without changing Flackle's files. Saved in Jewckle's data directory."));
+  root.append(heading(section === "themes" ? "Themes" : "QuickCSS", section === "themes" ? "Import local CSS themes. Each theme can be enabled independently." : "Edit CSS without changing Flackle's files. Saved in Redvern's data directory."));
   if (section === "themes") {
     const file = importer("Import theme", selected => void run(() => themes.importFile(selected)));
     const actions = element("div", "fm-actions");

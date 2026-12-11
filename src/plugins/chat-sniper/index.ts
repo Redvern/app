@@ -51,7 +51,7 @@ export default {
   name: "Chat sniper",
   description: "Keeps deleted messages in the chat, in red, so you can still read them.",
   version: "2.4.0",
-  author: "jewckle",
+  author: "redvern",
   tags: ["Chat", "Privacy"],
   enabledByDefault: false,
   settings: {

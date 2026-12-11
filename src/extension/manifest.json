@@ -1,6 +1,6 @@
 {
     "manifest_version": 3,
-    "name": "Jewckle",
+    "name": "Redvern",
     "description": "Flackle client mod",
     "version": "0.0.0",
     "minimum_chrome_version": "121",
@@ -15,10 +15,10 @@
     ],
     "background": { "service_worker": "background.js", "scripts": ["background.js"] },
     "content_scripts": [
-        { "matches": ["https://flackle.com/*"], "js": ["jewckle.js"], "run_at": "document_start", "world": "MAIN" },
+        { "matches": ["https://flackle.com/*"], "js": ["redvern.js"], "run_at": "document_start", "world": "MAIN" },
         { "matches": ["https://flackle.com/*"], "js": ["content.js"], "run_at": "document_start" }
     ],
     "browser_specific_settings": {
-        "gecko": { "id": "jewckle@local", "strict_min_version": "128.0", "data_collection_permissions": { "required": ["none"] } }
+        "gecko": { "id": "redvern@local", "strict_min_version": "128.0", "data_collection_permissions": { "required": ["none"] } }
     }
 }

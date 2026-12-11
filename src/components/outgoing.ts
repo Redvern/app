@@ -46,7 +46,7 @@ function patch(): () => void {
         try {
           next = outsideCode(next, transform);
         } catch (error) {
-          console.error("[Jewckle] Outgoing rewrite failed", error);
+          console.error("[Redvern] Outgoing rewrite failed", error);
         }
       }
       if (next !== content) {

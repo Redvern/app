@@ -8,17 +8,17 @@ import { appCookies, cookiePayload, deletePayload, listAccounts, readAccount, re
 import { connect, pageTarget } from "./cdp.mjs";
 
 const project = fileURLToPath(new URL("..", import.meta.url));
-const data = join(process.env.LOCALAPPDATA ?? "", "Jewckle");
+const data = join(process.env.LOCALAPPDATA ?? "", "Redvern");
 const dist = join(project, "dist");
-const launcher = join(project, "launcher", "jewckle.mjs");
-const installed = join(data, "installed", "jewckle.mjs");
-const log = join(data, "jewckle-launch.log");
-const lock = join(data, "jewckle.pid");
+const launcher = join(project, "launcher", "redvern.mjs");
+const installed = join(data, "installed", "redvern.mjs");
+const log = join(data, "redvern-launch.log");
+const lock = join(data, "redvern.pid");
 
 mkdirSync(data, { recursive: true });
 const note = message => {
   try {
-    if (existsSync(log) && statSync(log).size > 1_000_000) renameSync(log, join(data, "jewckle-launch.old.log"));
+    if (existsSync(log) && statSync(log).size > 1_000_000) renameSync(log, join(data, "redvern-launch.old.log"));
   } catch {}
   try {
     appendFileSync(log, `[${new Date().toISOString()}] ${message}\n`);
@@ -64,7 +64,7 @@ const running = (() => {
   }
 })();
 if (running && alive(Number(running.launcherPid)) && isRunning("flackle-desktop.exe")) {
-  note("Jewckle is already open. Bringing it forward.");
+  note("Redvern is already open. Bringing it forward.");
   spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(project, "launcher", "focus.ps1")], { windowsHide: true });
   process.exit(0);
 }
@@ -161,7 +161,7 @@ async function waitReady(timeout) {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
     try {
-      if (await cdp.value(`Boolean(window.__JEWCKLE__?.ready)`)) return true;
+      if (await cdp.value(`Boolean(window.__REDVERN__?.ready)`)) return true;
     } catch {}
     await sleep(200);
   }
@@ -206,7 +206,7 @@ while (alive(launcherPid)) {
       me = null;
     }
 
-    const ready = await cdp.value(`Boolean(window.__JEWCKLE__?.ready)`);
+    const ready = await cdp.value(`Boolean(window.__REDVERN__?.ready)`);
 
     if (request && Date.now() >= quietUntil) {
       if (me) {

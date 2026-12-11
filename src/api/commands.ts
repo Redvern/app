@@ -25,11 +25,11 @@ export class Commands {
     const palette = document.createElement("dialog");
     palette.id = "fm-command-palette";
     palette.dataset.fmRoot = "";
-    palette.setAttribute("aria-label", "Jewckle commands");
+    palette.setAttribute("aria-label", "Redvern commands");
     const search = document.createElement("input");
     search.type = "search";
     search.placeholder = "Search commands…";
-    search.setAttribute("aria-label", "Search Jewckle commands");
+    search.setAttribute("aria-label", "Search Redvern commands");
     const list = document.createElement("div");
     list.className = "fm-command-list";
     const clear = document.createElement("button");

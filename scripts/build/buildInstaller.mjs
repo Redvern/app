@@ -6,13 +6,13 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const dist = join(root, "dist");
-const stage = join(tmpdir(), "jewckle-installer-stage");
-const sed = join(tmpdir(), "jewckle-installer.sed");
+const stage = join(tmpdir(), "redvern-installer-stage");
+const sed = join(tmpdir(), "redvern-installer.sed");
 const output = join(root, "release");
 
 if (process.platform !== "win32") throw new Error("The installer only builds on Windows.");
-const version = JSON.parse(readFileSync(join(dist, "jewckle.json"), "utf8")).version;
-const files = ["jewckle.mjs", "launch.vbs", "watch.vbs", "focus.ps1", "accounts.mjs", "secrets.mjs", "dpapi.ps1", "seticon.exe", "jewckle.ico", "renderer.js", "jewckle.json"];
+const version = JSON.parse(readFileSync(join(dist, "redvern.json"), "utf8")).version;
+const files = ["redvern.mjs", "launch.vbs", "watch.vbs", "focus.ps1", "accounts.mjs", "secrets.mjs", "dpapi.ps1", "seticon.exe", "redvern.ico", "renderer.js", "redvern.json"];
 for (const name of files) {
   if (!existsSync(join(dist, name))) throw new Error(`Missing dist/${name}. Run pnpm build first.`);
 }
@@ -27,7 +27,7 @@ for (const name of ["install.cmd"]) {
   writeFileSync(join(stage, name), text, "utf8");
 }
 
-const target = resolve(output, `Jewckle-Setup-${version}.exe`);
+const target = resolve(output, `Redvern-Setup-${version}.exe`);
 const names = ["install.cmd", "node.exe", ...files];
 const content = [
   "[Version]",
@@ -46,7 +46,7 @@ const content = [
   "DisplayLicense=",
   "FinishMessage=",
   `TargetName=${target}`,
-  "FriendlyName=Jewckle",
+  "FriendlyName=Redvern",
   "AppLaunched=install.cmd",
   "PostInstallCmd=<None>",
   "AdminQuietInstCmd=",
@@ -71,4 +71,4 @@ const result = spawnSync(join(process.env.WINDIR ?? "C:\\Windows", "System32", "
 if (!existsSync(target)) throw new Error(`iexpress did not make ${target}: ${result.stdout ?? ""}${result.stderr ?? ""}`);
 rmSync(stage, { recursive: true, force: true });
 rmSync(sed, { force: true });
-console.info(`Built ${target} (${Math.round(statSync(target).size / 1024)} KB, Jewckle ${version})`);
+console.info(`Built ${target} (${Math.round(statSync(target).size / 1024)} KB, Redvern ${version})`);

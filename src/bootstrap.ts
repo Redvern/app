@@ -16,7 +16,7 @@ export function bootstrap(config: BootstrapConfig, send: (request: {
   method: string;
   payload: unknown;
 }) => void, connect: (call: Call) => Bridge): void {
-  if (window.__JEWCKLE__) return;
+  if (window.__REDVERN__) return;
   const startedAt = performance.now();
   let startupMs: number | null = null;
   let sequence = 0;
@@ -29,7 +29,7 @@ export function bootstrap(config: BootstrapConfig, send: (request: {
     const id = ++sequence;
     const timer = setTimeout(() => {
       pending.delete(id);
-      reject(new Error("Jewckle launcher is not responding"));
+      reject(new Error("Redvern launcher is not responding"));
     }, timeout);
     pending.set(id, {
       resolve: result => resolve(result as T),
@@ -103,14 +103,14 @@ export function bootstrap(config: BootstrapConfig, send: (request: {
       window.removeEventListener("pagehide", pagehide);
       for (const request of pending.values()) {
         clearTimeout(request.timer);
-        request.reject(new Error("Jewckle stopped"));
+        request.reject(new Error("Redvern stopped"));
       }
       pending.clear();
-      delete window.__JEWCKLE__;
-      delete window.__JEWCKLE_CONFIG__;
+      delete window.__REDVERN__;
+      delete window.__REDVERN_CONFIG__;
     }
   };
-  window.__JEWCKLE__ = handle;
+  window.__REDVERN__ = handle;
   const pagehide = (): void => {
     handle.ready = false;
     void handle.shutdown().catch(error => log("core", "Shutdown failed", error));

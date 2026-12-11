@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 232" width="940" height="232" role="img" aria-label="Jewckle">
-  <title>Jewckle</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 232" width="940" height="232" role="img" aria-label="Redvern">
+  <title>Redvern</title>
   <g transform="translate(124 116) scale(1.4245) translate(-67 -70)">
     <path d="M66.7936 135C66.7936 124.385 64.8453 112.886 63.8711 108.464L91.1473 95.76C86.5827 120.49 73.0096 132.224 66.7936 135Z" fill="#B8242C"/>
     <path d="M87.9465 88.5614L61.5053 99.43C60.4212 96.1312 58.2303 90.0729 55.6972 84.3498C53.5804 79.5675 55.6775 73.6048 60.5425 71.823L91.1473 60.6135C96.0181 59.0608 104.479 54.0641 108.821 48.1922C103.143 77.6645 94.0698 86.0206 87.9465 88.5614Z" fill="#DF2E35"/>
     <path d="M95.1831 49.886L69.6383 59.649C56.2778 64.7552 41.1923 60.4548 32.42 49.0391L45.2231 43.6754C48.9342 42.405 55.2986 38.9891 51.068 35.4886C46.8374 31.9881 41.0482 38.3587 38.6824 41.9815L2.21381 55.4636C1.78205 55.6232 1.30081 55.4291 1.09544 55.0125C0.871986 54.5592 1.05433 54.0082 1.50232 53.783L32.2808 38.3116C40.408 20.4701 53.8049 18.1741 59.4179 19.2562C97.5489 24.3377 113.135 16.5744 129 5C125.437 30.9718 103.463 46.6395 95.1831 49.886Z" fill="#FF3B3B"/>
     <path d="M129 5C124.3 27.2 111.6 39.4 103.6 45.2L95.2 49.9L69.6 59.6L58.4 63.9L66.6 44.2L73.4 30.4C79.8 22.2 88.6 17.8 100.2 13.6C111 9.8 121 7.2 129 5Z" fill="#FF5A5A"/>
   </g>
-  <text x="264" y="166" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="196" font-weight="700" letter-spacing="-5" textLength="647" lengthAdjust="spacingAndGlyphs" fill="#12161C">jewckle</text>
+  <text x="264" y="166" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="196" font-weight="700" letter-spacing="-5" textLength="647" lengthAdjust="spacingAndGlyphs" fill="#12161C">redvern</text>
 </svg>

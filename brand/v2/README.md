@@ -1,4 +1,4 @@
-# jewckle logo, v2
+# redvern logo, v2
 
 this one takes flackles bird and cuts it like a stone. same silhouette, same red, same near black
 tile, but the wing and the tail are split into flat facets, so it looks like a jewel and still looks

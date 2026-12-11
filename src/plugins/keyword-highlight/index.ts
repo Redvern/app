@@ -6,7 +6,7 @@ export default {
   name: "Keyword highlight",
   description: "Puts a coloured bar on messages that use your words.",
   version: "1.0.0",
-  author: "jewckle",
+  author: "redvern",
   tags: ["Chat"],
   enabledByDefault: false,
   settings: {

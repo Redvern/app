@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Jewckle banner">
-  <title>Jewckle</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Redvern banner">
+  <title>Redvern</title>
   <defs>
     <linearGradient id="bg" x1="480" y1="0" x2="480" y2="540" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#141821"/>
@@ -29,6 +29,6 @@
       <path d="M662 362 L682 382 L662 402 L642 382 Z" fill="#000"/>
     </mask>
   </g>
-  <text x="328" y="346" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="92" font-weight="700" letter-spacing="-2.35" textLength="304" lengthAdjust="spacingAndGlyphs" fill="#F4F6F8">jewckle</text>
+  <text x="328" y="346" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="92" font-weight="700" letter-spacing="-2.35" textLength="304" lengthAdjust="spacingAndGlyphs" fill="#F4F6F8">redvern</text>
   <text x="342" y="396" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="4" textLength="276" lengthAdjust="spacing" fill="#98A0AC">A MOD FOR FLACKLE</text>
 </svg>

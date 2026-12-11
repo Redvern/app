@@ -8,7 +8,7 @@ const listKey = "fm-accounts";
 const requestKey = "fm-account-request";
 const resultKey = "fm-account-result";
 const beatKey = "fm-starter";
-const staleHint = "Jewckle is not running. Start Flackle from the shortcut.";
+const staleHint = "Redvern is not running. Start Flackle from the shortcut.";
 
 const shellClass = "fm-account-row flex items-center gap-1 rounded-lg bg-white/5 pr-1";
 const mainClass = "flex flex-1 min-w-0 items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-white/80 text-left cursor-pointer disabled:cursor-default";
@@ -162,7 +162,7 @@ function open(): void {
     for (const node of list.querySelectorAll("button")) node.disabled = true;
     pending = window.setTimeout(() => {
       error.hidden = false;
-      error.textContent = "Jewckle did not remove the account. Start Flackle from the shortcut, then try again.";
+      error.textContent = "Redvern did not remove the account. Start Flackle from the shortcut, then try again.";
       note.textContent = "";
       render();
     }, 10000);

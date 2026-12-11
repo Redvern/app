@@ -11,7 +11,7 @@ await buildOrWatchAll([{
 }]);
 if (IS_WATCH) console.info("Watching sources. Run pnpm inject and relaunch Flackle to load rebuilt bundles.");else {
   const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
-  const from = ["launcher/jewckle.mjs", "launcher/launch.vbs", "launcher/watch.vbs", "launcher/focus.ps1", "launcher/jewckle.ico", "scripts/accounts.mjs", "scripts/secrets.mjs", "scripts/dpapi.ps1"];
+  const from = ["launcher/redvern.mjs", "launcher/launch.vbs", "launcher/watch.vbs", "launcher/focus.ps1", "launcher/redvern.ico", "scripts/accounts.mjs", "scripts/secrets.mjs", "scripts/dpapi.ps1"];
   for (const name of from) {
     if (!existsSync(name)) throw new Error(`Missing ${name}.`);
     await copyFile(name, `dist/${name.split("/").pop()}`);
@@ -27,13 +27,13 @@ if (IS_WATCH) console.info("Watching sources. Run pnpm inject and relaunch Flack
       console.info("No csc.exe found, so the taskbar icon helper is skipped.");
     }
   }
-  const runtime = `native-${sha256(await readFile("dist/jewckle.mjs")).slice(0, 12)}`;
-  await writeFile("dist/jewckle.json", JSON.stringify({
+  const runtime = `native-${sha256(await readFile("dist/redvern.mjs")).slice(0, 12)}`;
+  await writeFile("dist/redvern.json", JSON.stringify({
     version: VERSION,
     runtime,
     ...(gitHash ? {
       commit: gitHash
     } : {})
   }));
-  console.info(`Built Jewckle ${VERSION} (${gitHash || "no commit"}), launcher ${runtime}`);
+  console.info(`Built Redvern ${VERSION} (${gitHash || "no commit"}), launcher ${runtime}`);
 }

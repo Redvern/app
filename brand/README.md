@@ -1,4 +1,4 @@
-# jewckle logo
+# redvern logo
 
 `v3/` is the current mark: a hummingbird cut like a stone, in flackles colours. it is the one in the
 app and on the icon. it has its own readme.
@@ -8,9 +8,9 @@ for history, not for shipping.
 
 ## files
 
-- `mark.svg` and `png/mark-*.png`: the jewel on its own, transparent. use it where the background is yours.
-- `tile.svg` and `png/tile-*.png`: the jewel on the dark rounded tile. use it for avatars and app icons.
-- `wordmark.svg` and `png/wordmark-*`: jewel plus the name in dark text, for light backgrounds.
+- `mark.svg` and `png/mark-*.png`: the bird on its own, transparent. use it where the background is yours.
+- `tile.svg` and `png/tile-*.png`: the bird on the dark rounded tile. use it for avatars and app icons.
+- `wordmark.svg` and `png/wordmark-*`: bird plus the name in dark text, for light backgrounds.
 - `wordmark-light.svg` and `png/wordmark-light-*`: the same, with light text, for dark backgrounds.
 
 `png/` has 1024, 512, 256 and 128 for the mark and the tile, 32 for a favicon, and 940 plus 1880 (2x)

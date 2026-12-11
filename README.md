@@ -1,4 +1,4 @@
-# jewckle
+# redvern
 
 a mod for the flackle desktop app. it adds a settings panel, plugins, themes, quickcss and a
 few extra bits.
@@ -12,34 +12,37 @@ few extra bits.
   [`src/plugins/README.md`](src/plugins/README.md)
 - themes and quickcss, without touching flackles files
 - settings panel inside flackle, a command palette and a toolbox button
-- the jewckle mark in the app, on the flackle window in the taskbar, and on the flackle shortcuts
-- a join button for the flackle server, top of the jewckle settings
+- the redvern mark in the app, on the flackle window in the taskbar, and on the flackle shortcuts
+- a join button for the flackle server, top of the redvern settings
 - browser extention and userscript build from the same code
 - account switcher in the profile menu, keeps both accounts signed in
 
 ## setup
 
-head over to the releases section, where you should see a .exe file which does all the installing for you.
+head over to the releases section, where `Redvern-Setup-<version>.exe` does all the installing for you.
+
+coming from jewckle? the first install moves `%LOCALAPPDATA%\Jewckle` to `%LOCALAPPDATA%\Redvern`,
+so settings and saved accounts come along. it also removes the old startup entry.
 
 ## launcher
 
-you can start flackle the normal way, from its own shortcut or the exe, and jewckle follows along.
+you can start flackle the normal way, from its own shortcut or the exe, and redvern follows along.
 a small background host waits in the background and jumps on flackle when it opens. windows runs it
-when you sign in, and a scheduled task called `jewckle` brings it back if it ever stops. so you open
-flackle and jewckle is already there.
+when you sign in, and a scheduled task called `redvern` brings it back if it ever stops. so you open
+flackle and redvern is already there.
 
-the installer puts everything in `%LOCALAPPDATA%\Jewckle` and sets one user variable
-(`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`) so flackle opens a local debug port jewckle can talk to.
-if a flackle window was already open before the install, close it and open it again. if jewckle ever
-does not show up, run `Jewckle.cmd` from this folder and it starts the app, or brings the open window
-back to the front. whats going on goes in `%LOCALAPPDATA%\Jewckle\launcher.log`.
+the installer puts everything in `%LOCALAPPDATA%\Redvern` and sets one user variable
+(`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`) so flackle opens a local debug port redvern can talk to.
+if a flackle window was already open before the install, close it and open it again. if redvern ever
+does not show up, run `Redvern.cmd` from this folder and it starts the app, or brings the open window
+back to the front. whats going on goes in `%LOCALAPPDATA%\Redvern\launcher.log`.
 
 ## accounts
 
 click your avatar bottom left, then "switch account". it sits under "copy user id". pick a saved
 account, or hit "add account" to sign in to a new one. you stay signed in to the others.
 
-the starter saves each session in `%LOCALAPPDATA%\Jewckle\accounts`. thats real login cookies, so
+the starter saves each session in `%LOCALAPPDATA%\Redvern\accounts`. thats real login cookies, so
 keep the pc to yourself.
 
 ## notes

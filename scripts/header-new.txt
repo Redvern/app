@@ -1,5 +1,5 @@
 /*
- * Jewckle, a modification for Flackle's desktop app
+ * Redvern, a modification for Flackle's desktop app
  * Copyright (c) 2026 Xrm0s and contributors
  *
  * This program is free software: you can redistribute it and/or modify

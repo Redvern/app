@@ -16,20 +16,20 @@ foreach ($folder in $folders) {
     $shortcut.Arguments = '"' + $vbs + '"'
     $shortcut.WorkingDirectory = $root
     if (Test-Path $icon) { $shortcut.IconLocation = "$icon,0" }
-    $shortcut.Description = 'Flackle with Jewckle'
+    $shortcut.Description = 'Flackle with Redvern'
     $shortcut.Save()
     $found++
     Write-Output "Updated $plain"
 }
 $startup = [Environment]::GetFolderPath('Startup')
 if ($startup -and (Test-Path $startup)) {
-    $link = Join-Path $startup 'Jewckle.lnk'
+    $link = Join-Path $startup 'Redvern.lnk'
     $entry = $shell.CreateShortcut($link)
     $entry.TargetPath = $wscript
     $entry.Arguments = '"' + $vbs + '"'
     $entry.WorkingDirectory = $root
     if (Test-Path $icon) { $entry.IconLocation = "$icon,0" }
-    $entry.Description = 'Start Flackle with Jewckle'
+    $entry.Description = 'Start Flackle with Redvern'
     $entry.Save()
     Write-Output "Startup $link"
 }

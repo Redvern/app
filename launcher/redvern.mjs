@@ -1,13 +1,13 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const launcherDir = fileURLToPath(new URL(".", import.meta.url));
 const self = fileURLToPath(import.meta.url);
-const data = join(process.env.LOCALAPPDATA ?? "", "Jewckle");
+const data = join(process.env.LOCALAPPDATA ?? "", "Redvern");
 const installed = join(data, "installed");
 const settingsFile = join(data, "settings.json");
 const runtimeFile = join(data, "runtime.json");
@@ -18,8 +18,13 @@ const quickCssFile = join(data, "quickcss.css");
 const focusScript = join(launcherDir, "focus.ps1");
 const flackleExe = join(process.env.LOCALAPPDATA ?? "", "Flackle", "flackle-desktop.exe");
 const startupDir = join(process.env.APPDATA ?? "", "Microsoft", "Windows", "Start Menu", "Programs", "Startup");
-const startupLink = join(startupDir, "Jewckle.lnk");
-const taskName = "Jewckle";
+const startupLink = join(startupDir, "Redvern.lnk");
+const taskName = "Redvern";
+// The old name, kept only so an install can move the old data over and remove
+// the old startup entries.
+const legacyData = join(process.env.LOCALAPPDATA ?? "", "Jewckle");
+const legacyStartupLink = join(startupDir, "Jewckle.lnk");
+const legacyTaskName = "Jewckle";
 const taskFile = join(data, "task.xml");
 const port = 9333;
 const hostLockPort = 9334;
@@ -34,17 +39,17 @@ function log(message) {
 }
 
 function notify(message) {
-  console.error(`[Jewckle] ${message}`);
+  console.error(`[Redvern] ${message}`);
   try {
     const file = join(data, "notice.vbs");
-    writeFileSync(file, `MsgBox "${String(message).replace(/"/g, '""')}", 16, "Jewckle"\r\n`);
+    writeFileSync(file, `MsgBox "${String(message).replace(/"/g, '""')}", 16, "Redvern"\r\n`);
     spawn("cscript.exe", ["//nologo", file], { windowsHide: true, detached: true, stdio: "ignore" }).unref();
   } catch {}
 }
 
 function fail(message) {
   log(message);
-  console.error(`[Jewckle] ${message}`);
+  console.error(`[Redvern] ${message}`);
   notify(message);
   process.exit(1);
 }
@@ -123,6 +128,47 @@ const alive = pid => {
   }
 };
 
+function retireLegacyInstall() {
+  spawnSync("schtasks", ["/Delete", "/TN", legacyTaskName, "/F"], { encoding: "utf8", windowsHide: true, timeout: 20000 });
+  rmSync(legacyStartupLink, { force: true });
+  if (!existsSync(legacyData)) return;
+  try {
+    const pid = Number(readFileSync(join(legacyData, "watch.pid"), "utf8").trim()) || 0;
+    if (alive(pid)) {
+      spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, timeout: 15000 });
+      log(`Stopped the old Jewckle host (pid ${pid}).`);
+    }
+  } catch {}
+}
+
+// The old app kept settings and saved accounts under its old name. Move them
+// once, so an upgrade keeps everything.
+async function adoptLegacyData() {
+  if (existsSync(data) || !existsSync(legacyData)) return;
+  let last = null;
+  // Windows can hold the old log for a moment after the old host stops, so
+  // give the rename a few tries before falling back to a copy.
+  for (let attempt = 0; attempt < 8; attempt++) {
+    try {
+      renameSync(legacyData, data);
+      log("Moved the old Jewckle data into Redvern.");
+      return;
+    } catch (error) {
+      last = error;
+      await sleep(250);
+    }
+  }
+  try {
+    cpSync(legacyData, data, { recursive: true });
+    log(`Copied the old Jewckle data into Redvern: ${last?.message ?? last}`);
+    try {
+      rmSync(legacyData, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+    } catch {}
+  } catch (copyError) {
+    log(`Could not move the old Jewckle data: ${copyError?.message ?? copyError}`);
+  }
+}
+
 const appRunning = () => String(spawnSync("tasklist", ["/FI", "IMAGENAME eq flackle-desktop.exe", "/NH"], { encoding: "utf8" }).stdout ?? "").includes("flackle-desktop.exe");
 
 function focusApp() {
@@ -178,7 +224,7 @@ function writeEnv(name, value) {
 }
 
 // WebView2 adds these arguments to every app that starts after the variable is set.
-// That is what lets Jewckle attach to a Flackle that the user started on their own.
+// That is what lets Redvern attach to a Flackle that the user started on their own.
 function hostArguments(persist) {
   const current = readEnv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS");
   const kept = current.split(/\s+/).filter(Boolean).filter(token => !token.startsWith("--remote-debugging-"));
@@ -200,8 +246,8 @@ function taskXml(vbs) {
   return `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Author>Jewckle</Author>
-    <Description>Starts the Jewckle host so it can attach to Flackle.</Description>
+    <Author>Redvern</Author>
+    <Description>Starts the Redvern host so it can attach to Flackle.</Description>
   </RegistrationInfo>
   <Triggers>
     <TimeTrigger>
@@ -250,19 +296,19 @@ function taskXml(vbs) {
 }
 
 // A shortcut in the startup folder runs the host the moment the user signs in,
-// so Jewckle is there before Flackle opens. No admin rights needed.
+// so Redvern is there before Flackle opens. No admin rights needed.
 function makeStartupLink(vbs) {
   if (!startupDir) return;
   mkdirSync(startupDir, { recursive: true });
   const file = join(data, "startup-link.vbs");
-  const icon = join(installed, "jewckle.ico");
+  const icon = join(installed, "redvern.ico");
   const lines = [
     'Set shell = CreateObject("WScript.Shell")',
     `Set link = shell.CreateShortcut("${startupLink}")`,
     'link.TargetPath = shell.ExpandEnvironmentStrings("%WINDIR%") & "\\System32\\wscript.exe"',
     `link.Arguments = Chr(34) & "${vbs}" & Chr(34)`,
     `link.WorkingDirectory = "${installed}"`,
-    'link.Description = "Jewckle background host"',
+    'link.Description = "Redvern background host"',
     `link.IconLocation = "${icon},0"`,
     "link.Save",
     ""
@@ -318,7 +364,7 @@ function find(name) {
   return null;
 }
 
-// Flackle owns the taskbar button, so Jewckle swaps the icon on its window.
+// Flackle owns the taskbar button, so Redvern swaps the icon on its window.
 // seticon.exe stays alive to keep the icon handles valid while the window is open.
 function iconHostPid() {
   try {
@@ -346,7 +392,7 @@ function stopIcon() {
 }
 
 // Flackle's own shortcuts keep Flackle's icon when the app is closed. Point them
-// at the Jewckle icon, so the desktop, the Start menu and a pinned taskbar button
+// at the Redvern icon, so the desktop, the Start menu and a pinned taskbar button
 // match the open window. The target is left alone.
 function shortcutRoots() {
   const user = process.env.USERPROFILE ?? "";
@@ -364,7 +410,7 @@ function shortcutRoots() {
 function setShortcutIcons(restore = false) {
   const roots = shortcutRoots();
   if (!roots.length) return;
-  const oldIcon = join(installed, "jewckle.ico");
+  const oldIcon = join(installed, "redvern.ico");
   const newIcon = restore ? flackleExe : oldIcon;
   if (!restore && !existsSync(newIcon)) return;
   const file = join(data, "shortcut-icons.vbs");
@@ -433,14 +479,14 @@ function setShortcutIcons(restore = false) {
 
 function applyWindowIcon() {
   const exe = find("seticon.exe");
-  const ico = find("jewckle.ico");
+  const ico = find("redvern.ico");
   if (!exe || !ico) return;
   if (iconAlive(iconHostPid())) return;
   try {
     const child = spawn(exe, [ico, iconPidFile], { cwd: launcherDir, detached: true, stdio: "ignore", windowsHide: true });
     child.unref();
     writeFileSync(iconPidFile, String(child.pid));
-    log("Put the Jewckle icon on the Flackle window.");
+    log("Put the Redvern icon on the Flackle window.");
   } catch (error) {
     log(`Could not set the taskbar icon: ${error?.message ?? error}`);
   }
@@ -472,8 +518,12 @@ async function install(payload) {
   const renderer = join(source, "renderer.js");
   if (!existsSync(flackleExe)) fail("Flackle is not installed. Install the Flackle desktop app first.");
   if (!existsSync(renderer)) fail(`Missing ${renderer}.`);
-  const manifestFile = join(source, "jewckle.json");
+  const manifestFile = join(source, "redvern.json");
   const info = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : { version: "1.0.0" };
+  // Remove the old name's startup entries and move its data before this install
+  // writes anything, so nothing starts the old host again.
+  retireLegacyInstall();
+  await adoptLegacyData();
   // An upgrade has to stop the old host first. If it keeps running, the new
   // files sit on disk while the old code stays in memory.
   stopHost();
@@ -482,7 +532,7 @@ async function install(payload) {
   if (!(await waitForHostLock(Date.now() + 10000))) log("The old background host did not stop in time, so the new one starts when the port is free.");
   mkdirSync(installed, { recursive: true });
   copyFileSync(renderer, join(installed, "renderer.js"));
-  for (const name of ["jewckle.mjs", "launch.vbs", "watch.vbs", "focus.ps1", "accounts.mjs", "secrets.mjs", "dpapi.ps1", "seticon.exe", "jewckle.ico"]) {
+  for (const name of ["redvern.mjs", "launch.vbs", "watch.vbs", "focus.ps1", "accounts.mjs", "secrets.mjs", "dpapi.ps1", "seticon.exe", "redvern.ico"]) {
     const from = find(name);
     if (from) copyFileSync(from, join(installed, name));
   }
@@ -500,8 +550,8 @@ async function install(payload) {
   hostArguments(true);
   setStartup(true);
   startHost();
-  log(`Installed Jewckle ${info.version} for Flackle ${hostVersion()}.`);
-  console.log(`[Jewckle] Installed ${info.version} for Flackle ${hostVersion()}.`);
+  log(`Installed Redvern ${info.version} for Flackle ${hostVersion()}.`);
+  console.log(`[Redvern] Installed ${info.version} for Flackle ${hostVersion()}.`);
 }
 
 function uninstall() {
@@ -511,18 +561,20 @@ function uninstall() {
   const pid = watcherPid();
   if (pid && alive(pid)) spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true });
   setStartup(false);
+  spawnSync("schtasks", ["/Delete", "/TN", legacyTaskName, "/F"], { encoding: "utf8", windowsHide: true, timeout: 20000 });
+  rmSync(legacyStartupLink, { force: true });
   clearHostArguments();
   rmSync(installed, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   rmSync(runtimeFile, { force: true });
   rmSync(watchPidFile, { force: true });
-  console.log("[Jewckle] Removed the installed files and the debug flag. Your settings are still in " + settingsFile + ".");
+  console.log("[Redvern] Removed the installed files and the debug flag. Your settings are still in " + settingsFile + ".");
 }
 
 // Starting the installed copy right away means the first Flackle start after an
-// install already has Jewckle, without a wait for the task.
+// install already has Redvern, without a wait for the task.
 function startHost() {
   const node = existsSync(join(installed, "node.exe")) ? join(installed, "node.exe") : process.execPath;
-  const script = existsSync(join(installed, "jewckle.mjs")) ? join(installed, "jewckle.mjs") : self;
+  const script = existsSync(join(installed, "redvern.mjs")) ? join(installed, "redvern.mjs") : self;
   const child = spawn(node, [script, "watch-hidden"], { cwd: installed, detached: true, stdio: "ignore", windowsHide: true });
   child.unref();
   return child.pid;
@@ -633,7 +685,7 @@ function quickCss(request) {
     return { stamp: stampOf(value) };
   }
   if (op === "read") return { text, stamp: stampOf(text) };
-  throw new Error("Quick CSS asked for something Jewckle does not know.");
+  throw new Error("Quick CSS asked for something Redvern does not know.");
 }
 
 let accountApi;
@@ -667,7 +719,7 @@ const accountUser = raw => {
 // One long lived connection to the page. The background host keeps it open while Flackle runs.
 async function serve(target) {
   const source = readFileSync(join(installed, "renderer.js"), "utf8");
-  const binding = `jewckle_${randomUUID().replace(/-/g, "")}`;
+  const binding = `redvern_${randomUUID().replace(/-/g, "")}`;
   const session = randomUUID();
   let ended = false;
 
@@ -702,17 +754,17 @@ async function serve(target) {
   async function onLoad() {
     try {
       state.settings = readSettings();
-      // A new host can attach to a page that still runs an older Jewckle. That
+      // A new host can attach to a page that still runs an older Redvern. That
       // instance answers to the old binding, so reload the page and let the load
       // handler inject a fresh one. Shutting it down in place stalls on the dead
       // bridge, because every save waits for a timeout.
-      const previous = await value("window.__JEWCKLE__?.session ?? null");
+      const previous = await value("window.__REDVERN__?.session ?? null");
       if (previous && previous !== session) {
-        log("The open page runs an older Jewckle. Reloading it once.");
+        log("The open page runs an older Redvern. Reloading it once.");
         await client.send("Page.reload");
         return;
       }
-      await client.send("Runtime.evaluate", { expression: `window.__JEWCKLE_CONFIG__ = ${JSON.stringify(state)};` });
+      await client.send("Runtime.evaluate", { expression: `window.__REDVERN_CONFIG__ = ${JSON.stringify(state)};` });
       await client.send("Runtime.evaluate", { expression: source, awaitPromise: false });
       log("Injected the renderer.");
     } catch (error) {
@@ -736,7 +788,7 @@ async function serve(target) {
       error = failure instanceof Error ? failure.message : String(failure);
       log(`Call ${request.method} failed: ${error}`);
     }
-    const reply = `window.__JEWCKLE__?.resolve(${request.id}, ${JSON.stringify(error)}, ${JSON.stringify(result ?? null)});`;
+    const reply = `window.__REDVERN__?.resolve(${request.id}, ${JSON.stringify(error)}, ${JSON.stringify(result ?? null)});`;
     try {
       await client.send("Runtime.evaluate", { expression: reply });
     } catch {}
@@ -751,11 +803,11 @@ async function serve(target) {
     if (method === "style") {
       const { id, text } = payload ?? {};
       const expression = `(() => {
-        window.__JEWCKLE_STYLE__ = window.__JEWCKLE_STYLE__ || {};
-        window.__JEWCKLE_STYLE__[${JSON.stringify(id)}] = ${JSON.stringify(text ?? "")};
-        const all = Object.values(window.__JEWCKLE_STYLE__).join("\\n");
-        let sheet = window.__JEWCKLE_SHEET__;
-        if (!sheet) { sheet = new CSSStyleSheet(); window.__JEWCKLE_SHEET__ = sheet; document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; }
+        window.__REDVERN_STYLE__ = window.__REDVERN_STYLE__ || {};
+        window.__REDVERN_STYLE__[${JSON.stringify(id)}] = ${JSON.stringify(text ?? "")};
+        const all = Object.values(window.__REDVERN_STYLE__).join("\\n");
+        let sheet = window.__REDVERN_SHEET__;
+        if (!sheet) { sheet = new CSSStyleSheet(); window.__REDVERN_SHEET__ = sheet; document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; }
         sheet.replaceSync(all);
         return true;
       })()`;
@@ -789,7 +841,7 @@ async function serve(target) {
     if (method === "translate") throw new Error("Translation is not available in this launcher yet.");
     if (method === "sound") throw new Error("Sound downloads are not available in this launcher yet.");
     if (method === "image") throw new Error("Image downloads are not available in this launcher yet.");
-    throw new Error(`Jewckle does not know the "${method}" call yet.`);
+    throw new Error(`Redvern does not know the "${method}" call yet.`);
   }
 
   // The account list and the session switching live here, so they work even
@@ -846,7 +898,7 @@ async function serve(target) {
       me = null;
     }
 
-    const ready = await value(`Boolean(window.__JEWCKLE__?.ready)`);
+    const ready = await value(`Boolean(window.__REDVERN__?.ready)`);
 
     if (request && Date.now() >= quietUntil) {
       if (me) {
@@ -1003,7 +1055,7 @@ async function watch() {
       // Flackle with no debug port would wait here for ever and look like nothing happened.
       if (appRunning() && Date.now() - warnedAt > 300000) {
         log("Flackle is open but has no debug port. Close Flackle and open it again.");
-        if (!warned) notify("Flackle is open without the Jewckle debug port. Close Flackle, then open it again.");
+        if (!warned) notify("Flackle is open without the Redvern debug port. Close Flackle, then open it again.");
         warned = true;
         warnedAt = Date.now();
       }
@@ -1019,7 +1071,7 @@ async function watch() {
 }
 
 async function launch(hidden, force) {
-  if (!existsSync(join(installed, "renderer.js"))) fail("Jewckle is not installed. Run the installer again.");
+  if (!existsSync(join(installed, "renderer.js"))) fail("Redvern is not installed. Run the installer again.");
   if (!existsSync(flackleExe)) fail("Flackle is not installed. Install the Flackle desktop app first.");
   hostArguments(true);
   await ensureWatcher();
@@ -1028,8 +1080,8 @@ async function launch(hidden, force) {
       const open = await waitForTarget(Date.now() + 2500, 250);
       if (open) {
         focusApp();
-        log("Jewckle is already open. Brought the window forward.");
-        console.log("[Jewckle] Already open. Brought the window forward.");
+        log("Redvern is already open. Brought the window forward.");
+        console.log("[Redvern] Already open. Brought the window forward.");
         return;
       }
     }
@@ -1044,9 +1096,9 @@ async function launch(hidden, force) {
   });
   const target = await waitForTarget(Date.now() + 45000, 250);
   if (!target) fail("Flackle did not start. Close any open Flackle window and try again.");
-  log(`Started Flackle with Jewckle ${version()}.`);
-  console.log(`[Jewckle] Started Flackle with Jewckle ${version()}.`);
-  if (!hidden) console.log("[Jewckle] You can close this window. Jewckle keeps working in the background.");
+  log(`Started Flackle with Redvern ${version()}.`);
+  console.log(`[Redvern] Started Flackle with Redvern ${version()}.`);
+  if (!hidden) console.log("[Redvern] You can close this window. Redvern keeps working in the background.");
 }
 
 const argv = process.argv.slice(2);
@@ -1061,7 +1113,7 @@ else if (command === "uninstall") uninstall();
 else if (command === "watch" || command === "watch-hidden") await watch();
 else if (command === "launch" || command === "launch-hidden") await launch(hidden, force);
 else if (command === "help" || command === "--help" || command === "-h") {
-  console.log("Jewckle launcher\n\n  jewckle            start Flackle with Jewckle (or focus it)\n  jewckle watch      attach Jewckle to a Flackle that is already open\n  jewckle restart    close Flackle and start it again\n  jewckle install    copy the files into %LOCALAPPDATA%\\Jewckle\n  jewckle uninstall  remove the installed files\n");
+  console.log("Redvern launcher\n\n  redvern            start Flackle with Redvern (or focus it)\n  redvern watch      attach Redvern to a Flackle that is already open\n  redvern restart    close Flackle and start it again\n  redvern install    copy the files into %LOCALAPPDATA%\\Redvern\n  redvern uninstall  remove the installed files\n");
 } else if (command === "restart") {
   if (appRunning()) {
     killApp();
