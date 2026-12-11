@@ -242,17 +242,39 @@ async function downloadFile(url, file) {
   return file;
 }
 
+async function latestRedvern() {
+  try {
+    const response = await fetch(releasesApi, { headers: { "User-Agent": "Redvern", Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`GitHub returned ${response.status}.`);
+    const release = await response.json();
+    const latest = cleanVersion(release.tag_name);
+    if (!latest) throw new Error("GitHub did not name a release.");
+    const asset = (release.assets ?? []).find(item => /^Redvern-Setup-.*\.exe$/i.test(item.name));
+    return { latest, url: asset?.browser_download_url ?? "", size: asset?.size, page: release.html_url ?? "" };
+  } catch (error) {
+    // Some networks block api.github.com but still serve the release page.
+    log(`GitHub API check failed, trying the release page: ${error?.message ?? error}`);
+    const response = await fetch("https://github.com/Redvern/app/releases/latest", { redirect: "manual", headers: { "User-Agent": "Redvern" }, signal: AbortSignal.timeout(15000) });
+    const location = response.headers.get("location") ?? "";
+    const match = location.match(/\/releases\/tag\/v?([\d.]+)/i);
+    if (!match) throw new Error("GitHub did not say which release is latest.");
+    const latest = match[1];
+    return {
+      latest,
+      url: `https://github.com/Redvern/app/releases/download/v${latest}/Redvern-Setup-${latest}.exe`,
+      page: location || `https://github.com/Redvern/app/releases/tag/v${latest}`
+    };
+  }
+}
+
 async function checkRedvern(download) {
   const current = version();
-  const response = await fetch(releasesApi, { headers: { "User-Agent": "Redvern", Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error(`GitHub returned ${response.status}.`);
-  const release = await response.json();
-  const latest = cleanVersion(release.tag_name);
-  const asset = (release.assets ?? []).find(item => /^Redvern-Setup-.*\.exe$/i.test(item.name));
-  const entry = { current, latest, available: compareVersions(latest, current) > 0, ready: false, url: asset?.browser_download_url ?? "", page: release.html_url ?? "" };
-  if (entry.available && download && asset) {
-    const file = join(updatesDir, asset.name);
-    if (!existsSync(file) || statSync(file).size !== asset.size) await downloadFile(asset.browser_download_url, file);
+  const release = await latestRedvern();
+  const latest = release.latest;
+  const entry = { current, latest, available: compareVersions(latest, current) > 0, ready: false, url: release.url, page: release.page };
+  if (entry.available && download && release.url) {
+    const file = join(updatesDir, `Redvern-Setup-${latest}.exe`);
+    if (!existsSync(file) || (release.size && statSync(file).size !== release.size)) await downloadFile(release.url, file);
     entry.file = file;
     entry.ready = true;
   }
@@ -1212,7 +1234,8 @@ async function watch() {
   };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
-  if (!appRunning()) {
+  const applyIfIdle = async () => {
+    if (appRunning()) return null;
     const applied = await applyPending({ relaunch: false }).catch(error => {
       log(`Could not apply an update: ${error?.message ?? error}`);
       return null;
@@ -1228,12 +1251,22 @@ async function watch() {
       process.exit(0);
     }
     if (applied?.target === "flackle") log(`Flackle updated to ${hostVersion()}.`);
-  }
+    return applied;
+  };
+  await applyIfIdle();
   hostArguments(true);
   setShortcutIcons();
   log(`Waiting for Flackle on port ${port}.`);
-  setTimeout(() => checkUpdates(true).catch(error => log(`Update check failed: ${error?.message ?? error}`)), 20000);
-  setInterval(() => checkUpdates(true).catch(error => log(`Update check failed: ${error?.message ?? error}`)), 6 * 60 * 60 * 1000);
+  const check = async () => {
+    try {
+      await checkUpdates(true);
+      await applyIfIdle();
+    } catch (error) {
+      log(`Update check failed: ${error?.message ?? error}`);
+    }
+  };
+  setTimeout(check, 20000);
+  setInterval(check, 6 * 60 * 60 * 1000);
 
   let warnedAt = 0;
   let warned = false;
@@ -1259,6 +1292,7 @@ async function watch() {
       log(`Host stopped: ${error?.message ?? error}`);
     }
     await sleep(1500);
+    await applyIfIdle();
   }
 }
 
