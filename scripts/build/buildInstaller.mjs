@@ -22,13 +22,15 @@ mkdirSync(stage, { recursive: true });
 mkdirSync(output, { recursive: true });
 for (const name of files) copyFileSync(join(dist, name), join(stage, name));
 copyFileSync(process.execPath, join(stage, "node.exe"));
-for (const name of ["install.cmd"]) {
-  const text = readFileSync(join(root, "scripts", "installer", name), "utf8").replace(/\r?\n/g, "\r\n");
-  writeFileSync(join(stage, name), text, "utf8");
-}
+const csc = ["Framework64", "Framework"].map(folder => join(process.env.SystemRoot ?? "C:\\Windows", "Microsoft.NET", folder, "v4.0.30319", "csc.exe")).find(existsSync);
+if (!csc) throw new Error("csc.exe was not found, so the setup window cannot be built.");
+const compile = spawnSync(csc, ["/nologo", "/target:winexe", "/optimize+", `/out:${join(stage, "setup.exe")}`, join(root, "scripts", "installer", "setup.cs")], { encoding: "utf8", windowsHide: true, timeout: 120000 });
+if (compile.status !== 0) throw new Error(`csc could not build setup.exe: ${compile.stdout ?? ""}${compile.stderr ?? ""}`);
+const setupText = readFileSync(join(root, "scripts", "installer", "setup.ps1"), "utf8").replace(/\r?\n/g, "\r\n");
+writeFileSync(join(stage, "setup.ps1"), setupText, "utf8");
 
 const target = resolve(output, `Redvern-Setup-${version}.exe`);
-const names = ["install.cmd", "node.exe", ...files];
+const names = ["setup.exe", "setup.ps1", "node.exe", ...files];
 const content = [
   "[Version]",
   "Class=IEXPRESS",
@@ -47,7 +49,7 @@ const content = [
   "FinishMessage=",
   `TargetName=${target}`,
   "FriendlyName=Redvern",
-  "AppLaunched=install.cmd",
+  "AppLaunched=setup.exe",
   "PostInstallCmd=<None>",
   "AdminQuietInstCmd=",
   "UserQuietInstCmd=",
