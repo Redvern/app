@@ -1,147 +1,109 @@
-/* redvern: the default look for the ios shell. black glass, red light. */
+/* redvern: flackle's dark shell, red edge. */
 
 :root {
-    --ui-layer-rail: #08080b !important;
-    --ui-layer-frame: #0a0a0e !important;
-    --ui-layer-shell: #101014 !important;
-    --ui-layer-content: #0c0c10 !important;
-    --ui-layer-raised: #17171d !important;
-    --ui-layer-nested: #1f1f27 !important;
-    --ui-layer-bar: #131318 !important;
-    --ui-layer-chip: #222229 !important;
-    --ui-layer-bar-elevated: #2d2d37 !important;
-    --ui-chrome-border: rgba(255, 255, 255, .07) !important;
-    --ui-layer-modal-footer: #131318 !important;
-    --ui-layer-modal-choice-hover: #1f1f27 !important;
-    --ui-layer-tooltip-elevated: #1f1f27 !important;
-    --stats-chrome-bg: #101014 !important;
-    --ui-text-primary: #f5f6f8 !important;
-    --ui-text-secondary: rgba(232, 237, 243, .68) !important;
-    --ui-text-muted: rgba(226, 232, 240, .5) !important;
-    --ui-text-faint: rgba(219, 226, 235, .32) !important;
-    --ui-text-placeholder: rgba(219, 226, 235, .32) !important;
-    --ui-text-subtle: rgba(226, 232, 240, .44) !important;
-    --ui-text-accent: #ff5c5c !important;
-    --ui-accent-hover: #ff7a7a !important;
-    --ui-text-link: #ff8d8d !important;
-    --ui-text-mention: #ffc0c0 !important;
-    --ui-text-danger: #ff5c5c !important;
-    --ui-danger-bg: rgba(255, 59, 59, .16) !important;
-    --ui-text-success: #58d68d !important;
-    --ui-text-warning: #ffc861 !important;
-    --v2-button-brand-bg: #ff3b3b !important;
-    --v2-button-brand-text: #fff !important;
-    --v2-button-primary-bg: #ff3b3b !important;
-    --v2-button-primary-text: #fff !important;
-    --v2-button-secondary-bg: #222229 !important;
-    --v2-button-secondary-text: #eef1f5 !important;
-    --v2-button-radius: 12px !important;
-    --v2-switch-track-on: #ff3b3b !important;
-    --v2-switch-track-off: #2d2d37 !important;
-    --v2-slider-fill: #ff5c5c !important;
-    --v2-slider-track: #2d2d37 !important;
-    --v2-input-focus-ring: rgba(255, 59, 59, .38);
+    --ui-layer-rail: #030308 !important;
+    --ui-layer-frame: #08080b !important;
+    --ui-layer-shell: #0d0d0f !important;
+    --ui-layer-content: #0f0f14 !important;
+    --ui-layer-raised: #14141b !important;
+    --ui-layer-nested: #17171d !important;
+    --ui-layer-bar: #1a1a21 !important;
+    --ui-layer-chip: #23232c !important;
+    --ui-layer-bar-elevated: #2d2d39 !important;
+    --ui-chrome-border: #1a1a21 !important;
+    --ui-layer-modal-footer: #0e0e10 !important;
+    --ui-layer-modal-choice-hover: #1c1c22 !important;
+    --ui-layer-tooltip-elevated: #28282f !important;
+    --stats-chrome-bg: #0d0d0f !important;
+    --ui-text-accent: #ef5252 !important;
+    --ui-accent-hover: #ff6b6b !important;
+    --v2-button-brand-bg: #ef5252 !important;
+    --v2-button-primary-bg: #ef5252 !important;
+    --v2-button-radius: 10px !important;
+    --v2-switch-track-on: #ef5252 !important;
+    --v2-slider-fill: #ef5252 !important;
+    --v2-input-focus-ring: rgba(239, 82, 82, .38);
 }
 
 html, body {
-    background:
-        radial-gradient(120% 62% at 50% -8%, rgba(255, 59, 59, .11), transparent 62%),
-        #08080a !important;
+    background: #08080b !important;
 }
 
-/* The rail is the dark edge of the app. Give it a red sky at the top. */
+/* The rail keeps Flackle's dark edge and gets a little red light at the top. */
 .relative.flex.shrink-0.h-full.bg-ui-rail,
 .bg-ui-rail.w-\[78px\],
 .fixed.top-0.z-9999.bg-ui-rail {
     background:
-        radial-gradient(70% 26% at 50% 0%, rgba(255, 59, 59, .16), transparent 100%),
-        linear-gradient(180deg, #0e0b0d 0%, #09090c 45%, #070709 100%) !important;
-    border-right: 1px solid rgba(255, 59, 59, .1) !important;
+        linear-gradient(180deg, rgba(239, 82, 82, .10), transparent 15%),
+        #030308 !important;
+    border-right: 1px solid #1a1a21 !important;
 }
 
-/* Channel and member panes sit above the chat like dark glass. */
+/* The panes stay the dark Flackle surfaces. */
 .w-72.h-full .bg-ui-shell.border-l,
 .w-68 > .bg-ui-content.border-l {
-    background: linear-gradient(180deg, rgba(34, 20, 24, .55), rgba(14, 14, 18, .95)) !important;
-    border-color: rgba(255, 255, 255, .06) !important;
+    background-color: #0d0d0f !important;
+    border-color: #1a1a21 !important;
 }
 
-/* The active channel gets the red edge. */
+/* The active channel is a Flackle row with a red edge. */
 .group[class*="SidebarItem_item__"][data-sidebar-active="true"],
 a[class*="SidebarItem_item__"][data-sidebar-active="true"],
 button[class*="SidebarItem_item__"][data-sidebar-active="true"] {
-    background: linear-gradient(90deg, rgba(255, 59, 59, .22), rgba(255, 59, 59, .05)) !important;
+    background: rgba(239, 82, 82, .12) !important;
     color: #fff !important;
-    box-shadow: inset 2px 0 0 #ff3b3b !important;
-    border-radius: 8px !important;
+    box-shadow: inset 2px 0 0 #ef5252 !important;
+    border-radius: 6px !important;
 }
 
-/* The chat header. */
+/* The chat header keeps its Flackle bar and gets a red hairline. */
 .flex.flex-col.h-full > .relative.z-10.shrink-0.h-13 {
-    background: linear-gradient(180deg, rgba(255, 59, 59, .08), rgba(12, 12, 16, .9) 78%) !important;
-    border-bottom: 1px solid rgba(255, 59, 59, .14) !important;
+    background: #0f0f14 !important;
+    border-bottom: 1px solid rgba(239, 82, 82, .28) !important;
 }
 
 .bg-ui-content.border-t > .flex.flex-col.h-full > .shrink-0.h-13:first-child {
-    border-bottom-color: rgba(255, 59, 59, .14) !important;
+    border-bottom-color: rgba(239, 82, 82, .28) !important;
 }
 
-/* Message links and mentions. */
-[data-message-id] a,
-[data-message-content] a {
-    color: #ff9a9a !important;
-}
-
-/* Composer. */
+/* The composer stays Flackle's raised box with a red hairline. */
 [data-chat-compose] {
-    background: linear-gradient(180deg, #0c0c10, #08080a) !important;
+    background: #0f0f14 !important;
 }
 
 [class*="EditComposer_surface__"],
 [data-compose-surface] {
-    background: #16161c !important;
-    border: 1px solid rgba(255, 59, 59, .12) !important;
+    background: #14141b !important;
+    border: 1px solid rgba(239, 82, 82, .3) !important;
     border-radius: 16px !important;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
 }
 
 /* Accent controls. */
 .bg-ui-accent {
-    background-color: #ff3b3b !important;
+    background-color: #ef5252 !important;
     color: #fff !important;
-    box-shadow: 0 6px 18px rgba(255, 59, 59, .22);
 }
 
 .hover\:bg-ui-accent-hover:hover {
-    background-color: #ff5a5a !important;
+    background-color: #ff6b6b !important;
 }
 
 a[class*="V2Button_root__"],
 button[class*="V2Button_root__"] {
-    --v2-button-brand-bg: #ff3b3b !important;
-    --v2-button-primary-bg: #ff3b3b !important;
-    --v2-button-secondary-bg: #222229 !important;
-    --v2-button-radius: 12px !important;
-}
-
-/* Menus and popups. */
-[role="menu"],
-[role="listbox"],
-[class*="V2Popover_surface__"] {
-    background: rgba(22, 20, 24, .94) !important;
-    backdrop-filter: blur(22px) saturate(150%);
-    border-color: rgba(255, 59, 59, .14) !important;
-    box-shadow: 0 0 0 .5px rgba(0, 0, 0, .5), 0 18px 44px rgba(0, 0, 0, .5) !important;
+    --v2-button-brand-bg: #ef5252 !important;
+    --v2-button-primary-bg: #ef5252 !important;
+    --v2-button-radius: 10px !important;
 }
 
 /* The header buttons from the phone layout. */
 html.fm-mobile .fm-mobile-button {
-    color: rgba(255, 255, 255, .68);
-    border-radius: 12px;
+    color: rgba(255, 255, 255, .7);
+    border-radius: 10px;
 }
 
 html.fm-mobile .fm-mobile-button:active {
-    background: rgba(255, 59, 59, .14);
+    background: rgba(239, 82, 82, .14);
     color: #fff;
 }
 
@@ -151,7 +113,7 @@ html.fm-mobile .fm-mobile-scrim {
 
 /* Selection and scrollbars. */
 ::selection {
-    background: rgba(255, 59, 59, .35);
+    background: rgba(239, 82, 82, .35);
 }
 
 * {
