@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -203,6 +203,8 @@ async function waitForExit(timeout) {
 const releasesApi = "https://api.github.com/repos/Redvern/app/releases/latest";
 const flackleDownload = "https://flackle.com/api/download";
 
+const shortVersion = value => /^\d+\.\d+\.\d+\.0$/.test(value) ? value.slice(0, -2) : value;
+
 function compareVersions(a, b) {
   const left = String(a ?? "").split(".").map(value => Number.parseInt(value, 10) || 0);
   const right = String(b ?? "").split(".").map(value => Number.parseInt(value, 10) || 0);
@@ -258,7 +260,7 @@ async function checkRedvern(download) {
 }
 
 async function checkFlackle(download) {
-  const current = hostVersion();
+  const current = shortVersion(hostVersion());
   const response = await fetch(flackleDownload, { redirect: "manual", headers: { "User-Agent": "Redvern" }, signal: AbortSignal.timeout(15000) });
   const location = response.headers.get("location") ?? "";
   const match = location.match(/Flackle_(\d+(?:\.\d+)+)_x64-setup\.exe/i);
@@ -274,6 +276,17 @@ async function checkFlackle(download) {
   return entry;
 }
 
+function pruneUpdates(state) {
+  try {
+    const keep = new Set([state.redvern?.file, state.flackle?.file].filter(Boolean));
+    for (const name of readdirSync(updatesDir)) {
+      if (!/\.exe$/i.test(name)) continue;
+      const file = join(updatesDir, name);
+      if (!keep.has(file)) rmSync(file, { force: true });
+    }
+  } catch {}
+}
+
 async function checkUpdates(download = true) {
   const previous = readUpdates();
   const [redvern, flackle] = await Promise.allSettled([checkRedvern(download), checkFlackle(download)]);
@@ -282,16 +295,19 @@ async function checkUpdates(download = true) {
     state[key] = result.status === "fulfilled" ? result.value : { ...(previous[key] ?? {}), error: result.reason?.message ?? String(result.reason) };
   }
   writeUpdates(state);
+  pruneUpdates(state);
   log(`Update check: Redvern ${state.redvern?.latest ?? "?"}, Flackle ${state.flackle?.latest ?? "?"}.`);
   return state;
 }
 
-function installRedvern(file) {
+function installRedvern(file, relaunch = true) {
   if (!file || !existsSync(file)) throw new Error("The Redvern update is not downloaded.");
   log(`Starting the Redvern update from ${file}.`);
-  const child = spawn(file, [], { env: { ...process.env, REDVERN_SILENT: "1", REDVERN_RELAUNCH: "1" }, detached: true, stdio: "ignore", windowsHide: false });
+  const env = { ...process.env, REDVERN_SILENT: "1" };
+  if (relaunch) env.REDVERN_RELAUNCH = "1";
+  const child = spawn(file, [], { env, detached: true, stdio: "ignore", windowsHide: false });
   child.unref();
-  return true;
+  return child;
 }
 
 async function installFlackle(file) {
@@ -307,17 +323,17 @@ async function installFlackle(file) {
 
 // A downloaded update is applied on the next start, while Flackle is closed.
 // The Redvern setup starts the host and Flackle again by itself.
-async function applyPending() {
+async function applyPending(options = {}) {
   const state = readUpdates();
   const redvern = state.redvern;
   if (redvern?.ready && redvern.file && existsSync(redvern.file) && compareVersions(redvern.latest, version()) > 0) {
-    installRedvern(redvern.file);
-    return "redvern";
+    return { target: "redvern", child: installRedvern(redvern.file, options.relaunch !== false) };
   }
   const flackle = state.flackle;
   if (flackle?.ready && flackle.file && existsSync(flackle.file) && compareVersions(flackle.latest, hostVersion()) > 0) {
     await installFlackle(flackle.file);
-    return "flackle";
+    rmSync(flackle.file, { force: true });
+    return { target: "flackle" };
   }
   return null;
 }
@@ -875,7 +891,7 @@ async function serve(target) {
 
   const state = {
     version: version(),
-    hostVersion: hostVersion(),
+    hostVersion: shortVersion(hostVersion()),
     session,
     binding,
     settings: readSettings()
@@ -980,7 +996,11 @@ async function serve(target) {
       if (op === "check") return checkUpdates(true);
       if (op === "install") {
         if (payload.target === "flackle") {
-          await installFlackle(readUpdates().flackle?.file);
+          const entry = readUpdates().flackle;
+          const running = appRunning();
+          await installFlackle(entry?.file);
+          if (entry?.file) rmSync(entry.file, { force: true });
+          if (running) startFlackle();
           return { ok: true };
         }
         if (payload.target === "redvern") {
@@ -1192,6 +1212,23 @@ async function watch() {
   };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
+  if (!appRunning()) {
+    const applied = await applyPending({ relaunch: false }).catch(error => {
+      log(`Could not apply an update: ${error?.message ?? error}`);
+      return null;
+    });
+    if (applied?.target === "redvern") {
+      log("Redvern updated. Starting the background host again.");
+      await new Promise(resolve => applied.child.once("exit", resolve));
+      try {
+        lock.close();
+      } catch {}
+      if (watcherPid() === process.pid) rmSync(watchPidFile, { force: true });
+      startWatch();
+      process.exit(0);
+    }
+    if (applied?.target === "flackle") log(`Flackle updated to ${hostVersion()}.`);
+  }
   hostArguments(true);
   setShortcutIcons();
   log(`Waiting for Flackle on port ${port}.`);
@@ -1225,6 +1262,19 @@ async function watch() {
   }
 }
 
+function startFlackle() {
+  spawn(flackleExe, [], {
+    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: hostArguments(false) },
+    stdio: "ignore",
+    windowsHide: true
+  });
+}
+
+function startWatch() {
+  const child = spawn(process.execPath, [self, "watch"], { detached: true, stdio: "ignore", windowsHide: true });
+  child.unref();
+}
+
 async function launch(hidden, force) {
   if (!existsSync(join(installed, "renderer.js"))) fail("Redvern is not installed. Run the installer again.");
   if (!existsSync(flackleExe)) fail("Flackle is not installed. Install the Flackle desktop app first.");
@@ -1233,7 +1283,7 @@ async function launch(hidden, force) {
       log(`Could not apply an update: ${error?.message ?? error}`);
       return null;
     });
-    if (applied === "redvern") {
+    if (applied?.target === "redvern") {
       console.log("[Redvern] Updating Redvern. Flackle starts again when the update is done.");
       return;
     }
@@ -1254,11 +1304,7 @@ async function launch(hidden, force) {
     killApp();
     await waitForExit(8000);
   }
-  spawn(flackleExe, [], {
-    env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: hostArguments(false) },
-    stdio: "ignore",
-    windowsHide: true
-  });
+  startFlackle();
   const target = await waitForTarget(Date.now() + 45000, 250);
   if (!target) fail("Flackle did not start. Close any open Flackle window and try again.");
   log(`Started Flackle with Redvern ${version()}.`);
@@ -1284,7 +1330,7 @@ else if (command === "help" || command === "--help" || command === "-h") {
   console.log(JSON.stringify(state, null, 2));
 } else if (command === "update") {
   const applied = await applyPending();
-  console.log(applied ? `Started the ${applied} update.` : "Everything is up to date.");
+  console.log(applied ? `Started the ${applied.target} update.` : "Everything is up to date.");
 } else if (command === "restart") {
   if (appRunning()) {
     killApp();
