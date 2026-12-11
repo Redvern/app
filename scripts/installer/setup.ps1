@@ -257,14 +257,14 @@ function Start-Install {
   $script:fill.Left = 0
   $script:anim.Start()
   Get-Process -Name "flackle-desktop" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-  $delay = New-Object System.Windows.Forms.Timer
-  $delay.Interval = 1600
-  $delay.Add_Tick({
-    $delay.Stop()
-    $delay.Dispose()
+  $script:delay = New-Object System.Windows.Forms.Timer
+  $script:delay.Interval = 1600
+  $script:delay.Add_Tick({
+    $script:delay.Stop()
+    $script:delay.Dispose()
     Start-Copy
   })
-  $delay.Start()
+  $script:delay.Start()
 }
 
 $installButton.Add_Click({ Start-Install })
@@ -276,7 +276,13 @@ $openButton.Add_Click({ Open-Flackle; $form.Close() })
 
 $form.Add_FormClosing({
   param($sender, $event)
-  if ($script:busy) { $event.Cancel = $true }
+  if ($script:busy) {
+    $event.Cancel = $true
+  } else {
+    $script:anim.Stop()
+    $script:poll.Stop()
+    if ($script:delay) { $script:delay.Stop() }
+  }
 })
 
 Set-State $State
