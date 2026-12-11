@@ -3,7 +3,7 @@ import type { CustomCss } from "../core/customCss";
 import type { PluginManager } from "../core/pluginManager";
 import type { SettingsStore } from "../settings/settingsStore";
 import { button, element, keys, onDispose, settingRow, syncToggle, toggle, type RunAction } from "./primitives";
-import { brandIcon } from "./icons";
+import { brandIcon, uiIcon, type IconName } from "./icons";
 import { openExternal } from "./openExternal";
 import { dropdown } from "./dropdown";
 import type { ToolboxLocation } from "../api/types";
@@ -20,32 +20,56 @@ interface OverviewActions {
   notify(message: string, level?: "info" | "error"): void;
 }
 const inviteUrl = "https://flackle.com/invite/AEEA-IEE";
+const quickLinks = [["plugins", "Plugins", "Turn features on or off", "plugins"], ["themes", "Themes", "Pick a look for Flackle", "themes"], ["css", "QuickCSS", "Write small style tweaks", "css"]] as const satisfies readonly (readonly [string, string, string, IconName])[];
+const toolLinks = [["commands", "Commands", "commands"], ["notifications", "Notification log", "notifications"], ["diagnostics", "Developer", "diagnostics"]] as const satisfies readonly (readonly [string, string, IconName])[];
 export function overviewPage(manager: PluginManager, store: SettingsStore, customCss: CustomCss, config: Pick<BootstrapConfig, "version" | "hostVersion">, actions: OverviewActions, sync?: () => HTMLElement): HTMLElement {
   const root = element("div", "fm-page fm-overview");
-  const header = element("section", "fm-section fm-identity");
+  const hero = element("section", "fm-hero");
+  const top = element("div", "fm-hero-top");
+  const identity = element("div", "fm-hero-identity");
   const brand = element("div", "fm-brand");
-  const name = element("div");
+  const name = element("div", "fm-brand-copy");
   name.append(element("h3", "", "Redvern"), element("p", "fm-version", `Version ${config.version} · Flackle ${config.hostVersion}`));
-  brand.append(brandIcon(48, "fm-brand-mark"), name);
+  brand.append(brandIcon(56, "fm-brand-mark"), name);
   const summary = element("p", "fm-summary");
-  const actionsRow = element("div", "fm-actions");
-  const tools = element("div", "fm-actions fm-tools");
-  const links = [["plugins", "Plugins", ""], ["themes", "Themes", ""], ["css", "QuickCSS", ""], ["commands", "Commands", "fm-ghost"], ["notifications", "Notification log", "fm-ghost"], ["diagnostics", "Developer", "fm-ghost"]] as const;
-  for (const [section, label, variant] of links) {
-    const action = button(label, () => section === "commands" ? actions.commands() : actions.navigate(section), `fm-quick-action ${variant}`, section);
+  identity.append(brand, element("p", "fm-tagline", "A cleaner Flackle with plugins, themes and QuickCSS."), summary);
+  const tools = element("div", "fm-tools");
+  for (const [section, label, icon] of toolLinks) {
+    const action = button(label, () => section === "commands" ? actions.commands() : actions.navigate(section), "fm-ghost", icon);
     action.dataset.fmAction = section;
-    (variant ? tools : actionsRow).append(action);
+    tools.append(action);
   }
-  const top = element("div", "fm-identity-top");
-  top.append(brand, tools);
-  header.append(top, summary, actionsRow);
-  root.append(header);
+  top.append(identity, tools);
+  const quick = element("nav", "fm-quick-grid");
+  quick.setAttribute("aria-label", "Redvern sections");
+  for (const [section, label, description, icon] of quickLinks) {
+    const tile = element("button", "fm-quick-tile");
+    tile.type = "button";
+    tile.dataset.fmAction = section;
+    const iconBox = element("span", "fm-quick-icon");
+    iconBox.append(uiIcon(icon, 20));
+    const copy = element("span", "fm-quick-copy");
+    copy.append(element("strong", "", label), element("span", "", description));
+    const arrow = uiIcon("arrow", 16);
+    arrow.classList.add("fm-quick-arrow");
+    tile.append(iconBox, copy, arrow);
+    tile.addEventListener("click", () => actions.navigate(section));
+    quick.append(tile);
+  }
+  hero.append(top, quick);
+  root.append(hero);
   const invite = element("section", "fm-invite");
   const inviteText = element("div", "fm-invite-text");
-  inviteText.append(element("h3", "", "Join our Flackle server"), element("p", "", "Say hi, share your setup and hear what is coming next for Redvern."), element("span", "fm-invite-link", inviteUrl.replace(/^https?:\/\//, "")));
-  invite.append(inviteText, button("Join server", () => openExternal(inviteUrl, actions.notify), "fm-primary", "external"));
+  inviteText.append(element("span", "fm-invite-kicker", "Community"), element("h3", "", "Join our Flackle server"), element("p", "", "Say hi, share your setup and hear what is coming next for Redvern."), element("span", "fm-invite-link", inviteUrl.replace(/^https?:\/\//, "")));
+  invite.append(inviteText, button("Join server", () => openExternal(inviteUrl, actions.notify), "fm-primary fm-invite-join", "external"));
   root.append(invite);
-  const settings = element("section", "fm-section");
+  const columns = element("div", "fm-overview-columns");
+  const main = element("div", "fm-overview-main");
+  const side = element("aside", "fm-overview-side");
+  const settings = element("section", "fm-card fm-preferences");
+  const settingsHead = element("div", "fm-card-head");
+  settingsHead.append(element("h3", "fm-card-title", "Preferences"), element("p", "fm-card-subtitle", "Small changes, saved on this device."));
+  settings.append(settingsHead);
   const setting = (id: string, label: string, description: string, value: boolean, save: (checked: boolean) => Promise<void>): HTMLInputElement => {
     const control = toggle(label, value, checked => {
       input.disabled = true;
@@ -70,12 +94,18 @@ export function overviewPage(manager: PluginManager, store: SettingsStore, custo
     }), false);
   });
   settings.append(settingRow("Toolbox location", "Where the Redvern button appears. When hidden, open Redvern from Flackle settings or Ctrl+Shift+V.", location.root));
-  root.append(settings);
+  main.append(settings);
+  const shortcuts = element("section", "fm-card fm-shortcuts-card");
+  shortcuts.append(element("h3", "fm-card-title", "Keyboard shortcuts"));
+  for (const [label, combination] of [["Open Redvern settings", ["Ctrl", "Shift", "V"]], ["Open command palette", ["Ctrl", "Shift", "P"]]] as const) {
+    const row = element("div", "fm-shortcut");
+    row.append(element("span", "", label), keys(combination));
+    shortcuts.append(row);
+  }
+  side.append(shortcuts);
+  columns.append(main, side);
+  root.append(columns);
   if (sync) root.append(sync());
-  const shortcuts = element("section", "fm-section fm-shortcuts");
-  shortcuts.append(element("h3", "fm-section-title", "Keyboard shortcuts"));
-  for (const [label, combination] of [["Open Redvern settings", ["Ctrl", "Shift", "V"]], ["Open command palette", ["Ctrl", "Shift", "P"]]] as const) shortcuts.append(settingRow(label, "", keys(combination)));
-  root.append(shortcuts);
   const update = (): void => {
     const states = manager.status();
     const saved = store.value;

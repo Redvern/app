@@ -15,6 +15,8 @@ the files in this folder are v1, kept for history:
 - `v3/discord.svg` and `v3/png/discord-*`: the bird on a full dark square. use it for the discord
   server picture, so no white corner can show.
 - `discord-banner.svg`, `discord-banner.png` and `discord-banner@2x.png`: the 960x540 banner.
+- `wordmark-banner.svg`, `wordmark-banner.png` and `wordmark-banner@2x.png`: the wordmark on its own
+  on a dark banner, 960x540 and 1920x1080. use it where the banner should be only the name.
 - `wordmark.svg` and `png/wordmark-*`: bird plus the name in dark text, for light backgrounds.
 - `wordmark-light.svg` and `png/wordmark-light-*`: the same, with light text, for dark backgrounds.
 

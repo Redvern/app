@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Redvern banner">
+  <title>Redvern</title>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FF3B3B" stop-opacity="0.26"/>
+      <stop offset="0.55" stop-color="#FF3B3B" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FF3B3B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shade" cx="50%" cy="50%" r="72%">
+      <stop offset="0.45" stop-color="#05060A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#05060A" stop-opacity="0.62"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="#0C0E12"/>
+  <rect width="960" height="540" fill="url(#grid)"/>
+  <ellipse cx="480" cy="270" rx="470" ry="250" fill="url(#glow)"/>
+  <ellipse cx="480" cy="270" rx="280" ry="150" fill="url(#glow)"/>
+  <rect width="960" height="540" fill="url(#shade)"/>
+  <g transform="translate(480 270) scale(0.82) translate(-471.5 -116)">
+    <g transform="translate(124 116) scale(0.31935) translate(-535 -506) translate(-45 0)">
+      <path d="M470 600 L318 690 L362 726 L500 626 Z" fill="#B8242C"/>
+      <path d="M448 640 L292 756 L340 792 L482 668 Z" fill="#A81F27"/>
+      <path d="M560 430 L430 300 L300 220 L270 268 L384 412 L505 520 Z" fill="#E5333A"/>
+      <path d="M560 430 L430 300 L300 220 L348 350 L494 490 Z" fill="#FF5A5A"/>
+      <path d="M698 368 L884 412 L702 414 Z" fill="#DF2E35"/>
+      <g mask="url(#eye)">
+        <path d="M644 322 L702 356 L718 426 L676 488 L596 558 L512 614 L468 600 L500 518 L552 398 Z" fill="#FF3B3B"/>
+      </g>
+      <path d="M676 488 L596 558 L512 614 L468 600 L506 542 L578 508 Z" fill="#E5333A"/>
+      <mask id="eye">
+        <rect width="1024" height="1024" fill="#fff"/>
+        <path d="M662 362 L682 382 L662 402 L642 382 Z" fill="#000"/>
+      </mask>
+    </g>
+    <text x="264" y="166" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="196" font-weight="700" letter-spacing="-5" textLength="647" lengthAdjust="spacingAndGlyphs" fill="#F4F6F8">redvern</text>
+  </g>
+</svg>
