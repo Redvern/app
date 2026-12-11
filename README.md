@@ -16,7 +16,7 @@ few extra bits.
 - a join button for the flackle server, top of the redvern settings
 - browser extention and userscript build from the same code
 - account switcher in the profile menu, keeps both accounts signed in
-- automatic updates: redvern and flackle check for a newer build and install it on the next start
+- automatic updates: redvern and flackle check for a newer build and install it when flackle closes or on the next start
 
 ## setup
 
