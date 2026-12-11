@@ -1,4 +1,4 @@
-import type { BootstrapConfig } from "../api/types";
+import type { BootstrapConfig, UpdateStatus } from "../api/types";
 import type { CustomCss } from "../core/customCss";
 import type { PluginManager } from "../core/pluginManager";
 import type { SettingsStore } from "../settings/settingsStore";
@@ -22,7 +22,86 @@ interface OverviewActions {
 const inviteUrl = "https://flackle.com/invite/AEEA-IEE";
 const quickLinks = [["plugins", "Plugins", "Turn features on or off", "plugins"], ["themes", "Themes", "Pick a look for Flackle", "themes"], ["css", "QuickCSS", "Write small style tweaks", "css"]] as const satisfies readonly (readonly [string, string, string, IconName])[];
 const toolLinks = [["commands", "Commands", "commands"], ["notifications", "Notification log", "notifications"], ["diagnostics", "Developer", "diagnostics"]] as const satisfies readonly (readonly [string, string, IconName])[];
-export function overviewPage(manager: PluginManager, store: SettingsStore, customCss: CustomCss, config: Pick<BootstrapConfig, "version" | "hostVersion">, actions: OverviewActions, sync?: () => HTMLElement): HTMLElement {
+interface UpdatesApi {
+  status(): Promise<UpdateStatus>;
+  check(): Promise<UpdateStatus>;
+  install(target: "redvern" | "flackle"): Promise<void>;
+}
+function updatesCard(updates: UpdatesApi, current: { redvern: string; flackle: string }): HTMLElement {
+  const card = element("section", "fm-card fm-updates-card");
+  const head = element("div", "fm-card-head");
+  head.append(element("h3", "fm-card-title", "Updates"), element("p", "fm-card-subtitle", "Redvern and Flackle keep themselves current."));
+  card.append(head);
+  const rows = new Map<"redvern" | "flackle", { version: HTMLElement; state: HTMLElement; action: HTMLButtonElement }>();
+  function paint(status: UpdateStatus): void {
+    for (const target of ["redvern", "flackle"] as const) {
+      const entry = status[target];
+      const row = rows.get(target)!;
+      row.action.hidden = true;
+      row.state.dataset.ready = "false";
+      if (!entry) {
+        row.state.textContent = "Not checked yet";
+        continue;
+      }
+      row.version.textContent = `Version ${entry.current || "?"}`;
+      if (entry.error) row.state.textContent = "Check failed";
+      else if (entry.ready) {
+        row.state.textContent = `${entry.latest} ready`;
+        row.state.dataset.ready = "true";
+        row.action.hidden = false;
+      } else if (entry.available) {
+        row.state.textContent = `${entry.latest} found`;
+        row.state.dataset.ready = "true";
+      } else row.state.textContent = "Up to date";
+    }
+  }
+  async function refresh(runCheck: boolean): Promise<void> {
+    check.disabled = true;
+    check.textContent = runCheck ? "Checking…" : "Check for updates";
+    try {
+      paint(runCheck ? await updates.check() : await updates.status());
+    } catch {
+      for (const row of rows.values()) {
+        row.state.textContent = "Check failed";
+        row.state.dataset.ready = "false";
+        row.action.hidden = true;
+      }
+    } finally {
+      check.disabled = false;
+      check.textContent = "Check for updates";
+    }
+  }
+  async function install(target: "redvern" | "flackle"): Promise<void> {
+    const row = rows.get(target)!;
+    row.state.textContent = "Updating…";
+    row.action.disabled = true;
+    try {
+      await updates.install(target);
+    } catch {
+      row.state.textContent = "Update failed";
+      row.action.disabled = false;
+    }
+  }
+  for (const target of ["redvern", "flackle"] as const) {
+    const row = element("div", "fm-update-row");
+    const name = element("div", "fm-update-name");
+    const version = element("span", "", `Version ${target === "redvern" ? current.redvern : current.flackle}`);
+    name.append(element("strong", "", target === "redvern" ? "Redvern" : "Flackle"), version);
+    const state = element("span", "fm-update-state", "");
+    const action = button("Update", () => void install(target), "fm-ghost");
+    action.hidden = true;
+    const actions = element("div", "fm-update-actions");
+    actions.append(state, action);
+    row.append(name, actions);
+    card.append(row);
+    rows.set(target, { version, state, action });
+  }
+  const check = button("Check for updates", () => void refresh(true), "fm-ghost");
+  card.append(check);
+  void refresh(false);
+  return card;
+}
+export function overviewPage(manager: PluginManager, store: SettingsStore, customCss: CustomCss, config: Pick<BootstrapConfig, "version" | "hostVersion">, actions: OverviewActions, sync?: () => HTMLElement, updates?: UpdatesApi): HTMLElement {
   const root = element("div", "fm-page fm-overview");
   const hero = element("section", "fm-hero");
   const top = element("div", "fm-hero-top");
@@ -103,6 +182,7 @@ export function overviewPage(manager: PluginManager, store: SettingsStore, custo
     shortcuts.append(row);
   }
   side.append(shortcuts);
+  if (updates) side.append(updatesCard(updates, { redvern: config.version, flackle: config.hostVersion }));
   columns.append(main, side);
   root.append(columns);
   if (sync) root.append(sync());

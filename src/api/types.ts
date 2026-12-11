@@ -22,6 +22,21 @@ export interface Settings {
   toolbox: ToolboxLocation;
 }
 export type ToolboxLocation = "titlebar" | "panel" | "profile" | "hidden";
+export interface UpdateEntry {
+  current: string;
+  latest: string;
+  available: boolean;
+  ready: boolean;
+  file?: string;
+  url?: string;
+  page?: string;
+  error?: string;
+}
+export interface UpdateStatus {
+  checkedAt?: string;
+  redvern?: UpdateEntry;
+  flackle?: UpdateEntry;
+}
 export interface Bridge {
   save(settings: Settings): Promise<void>;
   style(id: string, text: string): Promise<void>;
@@ -36,6 +51,7 @@ export interface Bridge {
   }): Promise<unknown>;
   fetchSound?(url: string): Promise<unknown>;
   fetchImage?(url: string): Promise<unknown>;
+  update?(request: { op: "status" } | { op: "check" } | { op: "install"; target: "redvern" | "flackle" }): Promise<unknown>;
   quickCss?(request: {
     op: "open";
     text: string;

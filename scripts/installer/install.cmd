@@ -15,6 +15,10 @@ if errorlevel 1 (
   "%~dp0node.exe" "%~dp0redvern.mjs" repair --local "%~dp0."
   if errorlevel 1 goto fail
 )
+if defined REDVERN_RELAUNCH (
+  echo   Starting Flackle again...
+  "%~dp0node.exe" "%~dp0redvern.mjs" launch-hidden
+)
 echo.
 echo   Done. Open Flackle the way you always do, and Redvern comes up with it.
 echo.

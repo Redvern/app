@@ -18,5 +18,6 @@ if (config && location.origin === "https://flackle.com" && window.__TAURI_INTERN
   fetchSound: url => call<unknown>("sound", url, 30000),
   fetchImage: url => call<unknown>("image", url, 60000),
   sync: request => call<unknown>("sync", request, 30000),
-  quickCss: request => call<unknown>("quickcss", request, 10000)
+  quickCss: request => call<unknown>("quickcss", request, 10000),
+  update: request => call<unknown>("update", request, 300000)
 }));

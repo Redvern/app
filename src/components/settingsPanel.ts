@@ -1,4 +1,4 @@
-import type { BootstrapConfig, Bridge } from "../api/types";
+import type { BootstrapConfig, Bridge, UpdateStatus } from "../api/types";
 import type { Extensions } from "../api/extensions";
 import type { CustomCss } from "../core/customCss";
 import type { PluginManager } from "../core/pluginManager";
@@ -81,7 +81,11 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
       commands: () => extensions.commands.open(),
       notify: (message, level) => extensions.notices.notify(message, level),
       run
-    }, sync && (() => syncSection(sync, store, run, message => extensions.notices.notify(message))));
+    }, sync && (() => syncSection(sync, store, run, message => extensions.notices.notify(message))), bridge.update && {
+      status: () => bridge.update!({ op: "status" }) as Promise<UpdateStatus>,
+      check: () => bridge.update!({ op: "check" }) as Promise<UpdateStatus>,
+      install: target => bridge.update!({ op: "install", target }).then(() => undefined)
+    });
     const root = element("div", "fm-page");
     if (section === "notifications") {
       root.append(heading("Notification Log", "Recent Redvern notifications for this session. Flackle notifications are untouched."));

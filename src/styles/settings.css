@@ -724,6 +724,54 @@
   padding: 0 5px;
   font-size: 11px;
 }
+.fm-overview .fm-updates-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.fm-overview .fm-update-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 9px 0;
+}
+.fm-overview .fm-update-row + .fm-update-row {
+  border-top: 1px solid var(--vk-rule);
+}
+.fm-overview .fm-update-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fm-overview .fm-update-name strong {
+  font-size: 12px;
+  line-height: 16px;
+}
+.fm-overview .fm-update-name span {
+  color: var(--ui-text-muted);
+  font-size: 11px;
+  line-height: 15px;
+}
+.fm-overview .fm-update-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.fm-overview .fm-update-state {
+  color: var(--ui-text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.fm-overview .fm-update-state[data-ready="true"] {
+  color: var(--ui-text-accent);
+}
+.fm-overview .fm-updates-card .fm-ghost {
+  align-self: flex-start;
+  margin-top: 8px;
+}
 .fm-overview .fm-sync-section {
   display: flex;
   flex-direction: column;
