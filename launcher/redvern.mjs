@@ -96,7 +96,7 @@ function hostVersion() {
         const entry = base + offset + 16 + index * 8;
         if (buffer.readUInt32LE(entry) !== id) continue;
         const target = buffer.readUInt32LE(entry + 4);
-        return target & 0x80000000 ? null : offset + target;
+        return target & 0x7fffffff;
       }
       return null;
     };
@@ -108,9 +108,11 @@ function hostVersion() {
     const dataSize = buffer.readUInt32LE(base + lang + 4);
     const start = section.rawPointer + (dataRva - section.virtualAddress);
     const block = buffer.subarray(start, start + dataSize);
-    const marker = block.indexOf(Buffer.from("VS_FIXEDFILEINFO\0", "latin1"));
-    if (marker < 0) return "0.0.0";
-    const info = (marker + 16 + 3) & ~3;
+    // The key is UTF-16, so read to its null terminator instead of searching
+    // for an ASCII marker. The fixed info starts on the next 4 byte boundary.
+    let keyEnd = 6;
+    while (keyEnd + 1 < block.length && (block[keyEnd] !== 0 || block[keyEnd + 1] !== 0)) keyEnd += 2;
+    const info = (keyEnd + 2 + 3) & ~3;
     if (block.readUInt32LE(info) !== 0xfeef04bd) return "0.0.0";
     const major = block.readUInt32LE(info + 8);
     const minor = block.readUInt32LE(info + 12);
