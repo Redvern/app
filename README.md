@@ -20,6 +20,8 @@ few extra bits.
 ## setup
 
 head over to the releases section, where `Redvern-Setup-<version>.exe` does all the installing for you.
+the setup is unsigned, so windows may show a smart screen warning. choose "more info" and then
+"run anyway".
 
 coming from jewckle? the first install moves `%LOCALAPPDATA%\Jewckle` to `%LOCALAPPDATA%\Redvern`
 when it can, and copies it when windows still holds the old folder open. either way, settings and
@@ -49,6 +51,22 @@ keep the pc to yourself.
 ## notes
 
 if you make any plugins we'd love it if you attempted to get it merged into the offical app, with a website coming hopefully soon!
+
+## release
+
+the release ships from three repos and the profile.
+
+1. in `Jewckle/app`, commit the change, then run `node scripts/build/build.mjs`,
+   `node scripts/build/buildWeb.mjs` and `node scripts/build/buildInstaller.mjs`. the version is the
+   commit count, so build after the commit.
+2. tag `v<version>` and push the tag. put the setup, `Redvern.user.js` and the extension zip on the
+   github release.
+3. in `Jewckle/android`, bump `versionCode` and `versionName` in `app/build.gradle`, then push `main`.
+   the workflow builds the apk and publishes the release.
+4. in `Jewckle/ios`, bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
+   `Redvern.xcodeproj/project.pbxproj`, then push `main`. the workflow builds the ipa and publishes
+   the release.
+5. in `Jewckle/.github`, update the versions and the previews in `profile/README.md`, then push.
 
 ## licence
 
