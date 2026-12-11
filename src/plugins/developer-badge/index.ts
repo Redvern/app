@@ -23,7 +23,7 @@ export default {
   id: "developer-badge",
   name: "Developer badge",
   description: "Shows the Redvern developer badge next to the Redvern developers' names.",
-  version: "1.1.0",
+  version: "1.1.1",
   author: "redvern",
   tags: ["Chat"],
   enabledByDefault: true,
@@ -33,7 +33,7 @@ export default {
       .${BADGE} img { display: block; width: 18px; height: 18px; }
     `);
     const textOf = (node: HTMLElement): string => (node.textContent ?? "").trim();
-    let lastCard: { id: string; at: number } | null = null;
+    let clicked: { id: string; name: string; at: number } | null = null;
 
     // The message header has one trigger on the avatar and one on the name.
     // Only the name trigger has text, so the avatar cannot add a second badge.
@@ -52,27 +52,36 @@ export default {
       };
     });
 
-    const cardBadge = (name: HTMLElement): void => {
-      if (name.dataset.fmBadgeCard) return;
-      let id = "";
-      if (lastCard && Date.now() - lastCard.at < 2500) id = lastCard.id;
-      if (!id) {
-        const text = textOf(name);
-        for (const trigger of document.querySelectorAll<HTMLElement>("[data-user-card-trigger]")) {
-          const candidate = trigger.getAttribute("data-user-card-trigger") ?? "";
-          if (candidate && DEVELOPERS.has(candidate) && textOf(trigger) === text) {
-            id = candidate;
-            break;
-          }
-        }
+    const idForName = (text: string): string => {
+      if (clicked && Date.now() - clicked.at < 2500 && clicked.name === text) return clicked.id;
+      for (const trigger of document.querySelectorAll<HTMLElement>("[data-user-card-trigger]")) {
+        const candidate = trigger.getAttribute("data-user-card-trigger") ?? "";
+        if (candidate && DEVELOPERS.has(candidate) && textOf(trigger) === text) return candidate;
       }
+      return "";
+    };
+
+    const cardMarks = new WeakMap<HTMLElement, HTMLElement>();
+    const cardText = new WeakMap<HTMLElement, string>();
+    const cardBadge = (name: HTMLElement): void => {
+      const text = textOf(name);
+      const mark = cardMarks.get(name);
+      if (mark) {
+        if (cardText.get(name) === text) return;
+        mark.remove();
+        cardMarks.delete(name);
+        cardText.delete(name);
+      }
+      if (!text) return;
+      const id = idForName(text);
       if (!id) return;
-      name.dataset.fmBadgeCard = id;
       const row = name.nextElementSibling;
-      const mark = makeBadge();
-      tooltip(mark, LABEL);
-      if (row instanceof HTMLElement && row.classList.contains("flex")) row.append(mark);
-      else name.insertAdjacentElement("afterend", mark);
+      const next = makeBadge();
+      tooltip(next, LABEL);
+      if (row instanceof HTMLElement && row.classList.contains("flex")) row.append(next);
+      else name.insertAdjacentElement("afterend", next);
+      cardMarks.set(name, next);
+      cardText.set(name, text);
     };
 
     const scan = (root: ParentNode): void => {
@@ -82,8 +91,13 @@ export default {
 
     const cards = new MutationObserver(records => {
       for (const record of records) {
-        if (record.target instanceof HTMLElement && record.target.matches("p.text-xl.font-semibold")) {
-          cardBadge(record.target);
+        const target = record.target;
+        if (record.type === "characterData" && target.parentElement instanceof HTMLElement && target.parentElement.matches("p.text-xl.font-semibold")) {
+          cardBadge(target.parentElement);
+          continue;
+        }
+        if (target instanceof HTMLElement && target.matches("p.text-xl.font-semibold")) {
+          cardBadge(target);
           continue;
         }
         for (const node of record.addedNodes) {
@@ -95,15 +109,19 @@ export default {
     scan(document);
     resources.add(() => cards.disconnect());
 
-    const onClick = (event: Event): void => {
+    const remember = (event: Event): void => {
       const target = event.target;
       if (!(target instanceof Element)) return;
       const trigger = target.closest("[data-user-card-trigger]");
       if (!(trigger instanceof HTMLElement)) return;
       const id = trigger.getAttribute("data-user-card-trigger") ?? "";
-      lastCard = DEVELOPERS.has(id) ? { id, at: Date.now() } : null;
+      clicked = DEVELOPERS.has(id) ? { id, name: textOf(trigger), at: Date.now() } : null;
     };
-    document.addEventListener("pointerdown", onClick, true);
-    resources.add(() => document.removeEventListener("pointerdown", onClick, true));
+    document.addEventListener("pointerdown", remember, true);
+    document.addEventListener("click", remember, true);
+    resources.add(() => {
+      document.removeEventListener("pointerdown", remember, true);
+      document.removeEventListener("click", remember, true);
+    });
   }
 } satisfies Plugin;
