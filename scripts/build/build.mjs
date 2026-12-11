@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { buildOrWatchAll, gitHash, IS_WATCH, rendererOpts, VERSION } from "./common.mjs";
@@ -10,6 +10,7 @@ await buildOrWatchAll([{
   outfile: "dist/renderer.js"
 }]);
 if (IS_WATCH) console.info("Watching sources. Run pnpm inject and relaunch Flackle to load rebuilt bundles.");else {
+  for (const name of ["jewckle.mjs", "jewckle.ico", "jewckle.json"]) rmSync(`dist/${name}`, { force: true });
   const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
   const from = ["launcher/redvern.mjs", "launcher/launch.vbs", "launcher/watch.vbs", "launcher/focus.ps1", "launcher/redvern.ico", "scripts/accounts.mjs", "scripts/secrets.mjs", "scripts/dpapi.ps1"];
   for (const name of from) {

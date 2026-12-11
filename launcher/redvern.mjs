@@ -158,13 +158,19 @@ async function adoptLegacyData() {
       await sleep(250);
     }
   }
+  // Copy next to the target and rename when it is complete, so a half written
+  // copy can never look like a finished install.
+  const partial = `${data}.partial`;
   try {
-    cpSync(legacyData, data, { recursive: true });
+    rmSync(partial, { recursive: true, force: true });
+    cpSync(legacyData, partial, { recursive: true });
+    renameSync(partial, data);
     log(`Copied the old Jewckle data into Redvern: ${last?.message ?? last}`);
     try {
       rmSync(legacyData, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
     } catch {}
   } catch (copyError) {
+    rmSync(partial, { recursive: true, force: true });
     log(`Could not move the old Jewckle data: ${copyError?.message ?? copyError}`);
   }
 }
@@ -536,6 +542,8 @@ async function install(payload) {
     const from = find(name);
     if (from) copyFileSync(from, join(installed, name));
   }
+  // The old name's files sit next to the new ones after an upgrade.
+  for (const name of ["jewckle.mjs", "jewckle.ico", "jewckle.json"]) rmSync(join(installed, name), { force: true });
   const nodeTarget = join(installed, "node.exe");
   if (!existsSync(nodeTarget) || statSync(nodeTarget).size !== statSync(process.execPath).size) {
     try {

@@ -21,8 +21,9 @@ few extra bits.
 
 head over to the releases section, where `Redvern-Setup-<version>.exe` does all the installing for you.
 
-coming from jewckle? the first install moves `%LOCALAPPDATA%\Jewckle` to `%LOCALAPPDATA%\Redvern`,
-so settings and saved accounts come along. it also removes the old startup entry.
+coming from jewckle? the first install moves `%LOCALAPPDATA%\Jewckle` to `%LOCALAPPDATA%\Redvern`
+when it can, and copies it when windows still holds the old folder open. either way, settings and
+saved accounts come along, and the old startup entry goes away.
 
 ## launcher
 

@@ -6,6 +6,11 @@ import { buildOrWatchAll, commonOpts, define, header, IS_WATCH, pkg, rendererOpt
 const embed = `["https://www.youtube-nocookie.com","https://www.youtube.com"].includes(location.origin)&&location.pathname.startsWith("/embed/")`;
 const insideFlackle = `(()=>{const a=location.ancestorOrigins;return(a&&a.length?a[a.length-1]:document.referrer?new URL(document.referrer).origin:"")==="https://flackle.com"})()`;
 const manifest = JSON.parse(await readFile("src/extension/manifest.json", "utf8"));
+// Start the folder empty, so a rename never leaves an old script in the zip.
+await rm("dist/extension", {
+  recursive: true,
+  force: true
+});
 await mkdir("dist/extension", {
   recursive: true
 });
@@ -56,6 +61,8 @@ if (!IS_WATCH) {
     ...rendererOpts,
     entryPoints: ["src/extension/page.ts"]
   })]);
+  await rm("dist/Jewckle.meta.js", { force: true });
+  await rm("dist/Jewckle.user.js", { force: true });
   await writeFile("dist/Redvern.meta.js", meta);
   await writeFile("dist/Redvern.user.js", `${meta}\n${header}\n${host}${page}`);
   console.info("Wrote dist/Redvern.user.js");
