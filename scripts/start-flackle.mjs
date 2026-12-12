@@ -54,7 +54,7 @@ if (!existsSync(launcher)) {
   process.exit(1);
 }
 
-const isRunning = name => (spawnSync("tasklist", ["/FI", `IMAGENAME eq ${name}`, "/NH"], { encoding: "utf8" }).stdout ?? "").toLowerCase().includes(name.toLowerCase());
+const isRunning = name => (spawnSync("tasklist", ["/FI", `IMAGENAME eq ${name}`, "/NH"], { encoding: "utf8", windowsHide: true }).stdout ?? "").toLowerCase().includes(name.toLowerCase());
 
 const running = (() => {
   try {
@@ -77,10 +77,10 @@ async function waitForExit(name, timeout) {
 
 if (isRunning("flackle-desktop.exe")) {
   note("Flackle is open. Closing it to start with the mod.");
-  spawnSync("taskkill", ["/IM", "flackle-desktop.exe", "/T"]);
+  spawnSync("taskkill", ["/IM", "flackle-desktop.exe", "/T"], { windowsHide: true });
   if (!(await waitForExit("flackle-desktop.exe", 8000))) {
     note("Flackle did not close in time. Ending it.");
-    spawnSync("taskkill", ["/IM", "flackle-desktop.exe", "/T", "/F"]);
+    spawnSync("taskkill", ["/IM", "flackle-desktop.exe", "/T", "/F"], { windowsHide: true });
     await waitForExit("flackle-desktop.exe", 8000);
   }
 }
@@ -94,7 +94,7 @@ const previous = (() => {
 })();
 if (previous && alive(Number(previous.launcherPid))) {
   note("An old launcher is open. Closing it.");
-  spawnSync("taskkill", ["/PID", String(previous.launcherPid), "/T", "/F"]);
+  spawnSync("taskkill", ["/PID", String(previous.launcherPid), "/T", "/F"], { windowsHide: true });
   await sleep(1000);
 }
 

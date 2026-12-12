@@ -2,7 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const launcherDir = fileURLToPath(new URL(".", import.meta.url));
@@ -179,7 +179,7 @@ async function adoptLegacyData() {
   }
 }
 
-const appRunning = () => String(spawnSync("tasklist", ["/FI", "IMAGENAME eq flackle-desktop.exe", "/NH"], { encoding: "utf8" }).stdout ?? "").includes("flackle-desktop.exe");
+const appRunning = () => String(spawnSync("tasklist", ["/FI", "IMAGENAME eq flackle-desktop.exe", "/NH"], { encoding: "utf8", windowsHide: true }).stdout ?? "").includes("flackle-desktop.exe");
 
 function focusApp() {
   if (!existsSync(focusScript)) return;
@@ -606,11 +606,24 @@ function setShortcutIcons(restore = false) {
     "  If mode = \"clear\" Then",
     "    match = (current = LCase(old & \",0\"))",
     "  Else",
-    "    own = InStr(args, \"start-flackle.vbs\") > 0",
-    "    If Not own Then",
-    "      own = (name = \"flackle-desktop.exe\") And (LCase(fso.GetFileName(path)) = \"flackle.lnk\" Or InStr(LCase(link.Description), \"flackle\") > 0)",
+    `    legacy = LCase(link.TargetPath & " " & link.Arguments)`,
+    `    stale = (InStr(legacy, "\\jewckle\\") > 0) And (InStr(legacy, "launch.vbs") > 0)`,
+    "    If stale Then",
+    `      link.TargetPath = "${flackleExe}"`,
+    `      link.Arguments = ""`,
+    `      link.WorkingDirectory = "${dirname(flackleExe)}"`,
+    `      link.Description = "Flackle with Redvern"`,
+    `      link.IconLocation = icon & ",0"`,
+    "      Err.Clear",
+    "      link.Save",
+    "      If Err.Number = 0 Then changed = changed + 1",
+    "    Else",
+    "      own = InStr(args, \"start-flackle.vbs\") > 0",
+    "      If Not own Then",
+    "        own = (name = \"flackle-desktop.exe\") And (LCase(fso.GetFileName(path)) = \"flackle.lnk\" Or InStr(LCase(link.Description), \"flackle\") > 0)",
+    "      End If",
+    "      If own Then match = (current <> LCase(icon & \",0\"))",
     "    End If",
-    "    If own Then match = (current <> LCase(icon & \",0\"))",
     "  End If",
     "  seen = seen + 1",
     "  If match Then",
