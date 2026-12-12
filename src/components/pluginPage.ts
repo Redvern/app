@@ -81,8 +81,10 @@ export function pluginPage(manager: PluginManager, run: RunAction, openSettings:
     empty.hidden = count > 0;
   };
   for (const plugin of plugins) {
-    const control = toggle(`Enable ${plugin.name}`, status.get(plugin.id)?.enabled ?? false, checked => {
-      const input = control.querySelector("input")!;
+    const required = plugin.required === true;
+    const control = required ? null : toggle(`Enable ${plugin.name}`, status.get(plugin.id)?.enabled ?? false, checked => {
+      const input = control?.querySelector("input");
+      if (!input) return;
       input.style.pointerEvents = "none";
       const slow = setTimeout(() => {
         input.disabled = true;
@@ -99,7 +101,13 @@ export function pluginPage(manager: PluginManager, run: RunAction, openSettings:
     const head = element("div", "fm-plugin-head");
     const controls = element("div", "fm-plugin-controls");
     if (plugin.settings && Object.keys(plugin.settings).length) controls.append(settingsCog(`Settings for ${plugin.name}`, () => openSettings(plugin.id)));
-    controls.append(control);
+    if (required) {
+      const alwaysOn = element("span", "fm-plugin-required", "Always on");
+      alwaysOn.title = `${plugin.name} is always on.`;
+      controls.append(alwaysOn);
+    } else if (control) {
+      controls.append(control);
+    }
     head.append(element("h3", "", plugin.name), controls);
     card.append(head, element("p", "fm-plugin-description", plugin.description));
     if (plugin.tags?.length) card.append(element("p", "fm-plugin-tags", plugin.tags.join(" · ")));
@@ -109,7 +117,7 @@ export function pluginPage(manager: PluginManager, run: RunAction, openSettings:
     notice.hidden = true;
     card.append(notice);
     notices.set(plugin.id, notice);
-    inputs.set(plugin.id, control.querySelector("input")!);
+    if (control) inputs.set(plugin.id, control.querySelector("input")!);
     errors.set(plugin.id, error);
     cards.set(plugin.id, card);
     list.append(card);

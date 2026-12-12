@@ -125,6 +125,7 @@
 .fm-plugin-head h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; font-weight: 600; }
 .fm-plugin-controls { display: flex; flex-shrink: 0; align-items: center; gap: 4px; }
 .fm-plugin-controls .fm-icon-button { width: 28px; height: 28px; }
+.fm-plugin-required { display: inline-flex; flex: none; align-items: center; min-height: 24px; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--ui-text-accent) 26%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--ui-text-accent) 10%, transparent); color: var(--ui-text-accent); font-size: 11px; line-height: 16px; font-weight: 600; white-space: nowrap; }
 .fm-page .fm-plugin-description { margin: 4px 0 0; padding-right: 4px; color: var(--ui-text-muted); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
 .fm-page .fm-plugin-tags { margin-top: auto; padding-top: 10px; color: var(--ui-text-faint); font-size: 12px; line-height: 16px; }
 :is(.fm-page, .fm-modal) .fm-error { margin-top: 6px; color: var(--ui-text-danger); font-size: 12px; line-height: 16px; }
@@ -256,6 +257,8 @@
 #fm-toolbox-menu .fm-keys kbd { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--vk-radius-sm); background: var(--ui-layer-chip); box-shadow: inset 0 0 0 1px var(--vk-rule-raised); color: var(--ui-text-secondary); font: inherit; font-size: 11px; font-weight: 400; }
 #fm-toolbox-menu .fm-menu-check { box-sizing: border-box; display: grid; place-items: center; flex-shrink: 0; width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-text-primary) 24%, transparent); transition: background-color var(--vk-ease), box-shadow var(--vk-ease); }
 #fm-toolbox-menu .fm-menu-check .fm-icon { visibility: hidden; color: var(--ui-text-primary); }
+#fm-toolbox-menu button:disabled { cursor: default; }
+#fm-toolbox-menu button:disabled .fm-menu-label { color: var(--ui-text-muted); }
 #fm-toolbox-menu [aria-checked=true] .fm-menu-check { background: color-mix(in srgb, var(--ui-text-primary) 20%, transparent); box-shadow: none; }
 #fm-toolbox-menu [aria-checked=true] .fm-menu-check .fm-icon { visibility: visible; color: var(--ui-text-primary); }
 #fm-toolbox-menu .fm-menu-divider { height: 1px; margin: 4px 6px; background: var(--vk-rule-raised); }

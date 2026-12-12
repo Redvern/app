@@ -254,12 +254,24 @@ export function createToolbox(manager: PluginManager, store: SettingsStore, cust
     submenu("Plugins", "plugins", `${enabled} of ${manager.plugins.length}`, nested => {
       const list = element("div", "fm-menu-scroll");
       nested.append(list);
-      for (const plugin of manager.plugins) item(list, plugin.name, () => action(() => manager.setEnabled(plugin.id, !manager.status().some(state => state.id === plugin.id && state.enabled))), {
-        checked: states.some(state => state.id === plugin.id && state.enabled),
-        ...(states.some(state => state.id === plugin.id && state.pendingRestart) ? {
-          meta: "Restart"
-        } : {})
-      });
+      for (const plugin of manager.plugins) {
+        const state = states.find(entry => entry.id === plugin.id);
+        if (plugin.required) {
+          const entry = item(list, plugin.name, () => {}, {
+            checked: true,
+            meta: "Always on"
+          });
+          entry.disabled = true;
+          entry.title = `${plugin.name} is always on.`;
+          continue;
+        }
+        item(list, plugin.name, () => action(() => manager.setEnabled(plugin.id, !state?.enabled)), {
+          checked: state?.enabled ?? false,
+          ...(state?.pendingRestart ? {
+            meta: "Restart"
+          } : {})
+        });
+      }
       divider(nested);
       item(nested, "Manage plugins", () => {
         close();

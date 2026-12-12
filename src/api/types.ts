@@ -119,6 +119,8 @@ export interface Plugin {
   version: string;
   author: string;
   enabledByDefault?: boolean;
+  /** Required plugins are always enabled and cannot be disabled. */
+  required?: boolean;
   requiresRestart?: boolean;
   dependencies?: string[];
   tags?: string[];

@@ -18,6 +18,7 @@ export class PluginManager {
   register(plugin: Plugin): void {
     if (!identifier(plugin.id) || this.registry.has(plugin.id) || typeof plugin.start !== "function" || [plugin.name, plugin.description, plugin.version, plugin.author].some(value => typeof value !== "string" || !value)) throw new Error("Invalid or duplicate plugin");
     if (plugin.dependencies?.some(id => !identifier(id))) throw new Error("Invalid dependency identifier");
+    if (plugin.required !== undefined && typeof plugin.required !== "boolean") throw new Error("Invalid required plugin flag");
     if (plugin.requiresRestart !== undefined && typeof plugin.requiresRestart !== "boolean") throw new Error("Invalid restart requirement");
     for (const [id, definition] of Object.entries(plugin.settings ?? {})) {
       if (!identifier(id) || typeof definition.label !== "string" || !["string", "number", "boolean"].includes(typeof definition.default) || typeof definition.default === "number" && !Number.isFinite(definition.default) || definition.options !== undefined && !definition.options.includes(String(definition.default))) throw new Error(`Invalid plugin setting: ${id}`);
@@ -32,7 +33,9 @@ export class PluginManager {
     return [...this.registry.values()];
   }
   private enabled(id: string): boolean {
-    return this.store.plugin(id)?.enabled ?? this.registry.get(id)?.enabledByDefault ?? false;
+    const plugin = this.registry.get(id);
+    if (plugin?.required) return true;
+    return this.store.plugin(id)?.enabled ?? plugin?.enabledByDefault ?? false;
   }
   private valuesKey(id: string): string {
     const values = this.store.plugin(id)?.values ?? {};
@@ -147,6 +150,10 @@ export class PluginManager {
     return this.enqueue(async () => {
       const plugin = this.registry.get(id);
       if (!plugin) throw new Error(`Unknown plugin: ${id}`);
+      if (plugin.required) {
+        if (!enabled) throw new Error(`${plugin.name} is always on`);
+        return;
+      }
       const order = this.dependencyOrder(id);
       const dependents = this.plugins.filter(entry => this.dependsOn(entry.id, id));
       if (!enabled && dependents.some(entry => this.enabled(entry.id))) throw new Error("Disable dependent plugins first");

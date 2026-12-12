@@ -23,10 +23,10 @@ export default {
   id: "developer-badge",
   name: "Developer badge",
   description: "Shows the Redvern developer badge next to the Redvern developers' names.",
-  version: "1.1.4",
+  version: "1.1.5",
   author: "redvern",
   tags: ["Chat"],
-  enabledByDefault: true,
+  required: true,
   start({ api, resources }) {
     resources.style(`
       .${BADGE} { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 4px; vertical-align: -4px; cursor: default; }

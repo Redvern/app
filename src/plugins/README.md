@@ -43,7 +43,8 @@ plugin runs inside the Flackle page, so it has the same access as the page itsel
 
 - `id` must be a lowercase identifier: letters, digits and `-`.
 - `name`, `description`, `version` and `author` must be non-empty strings.
-- `enabledByDefault` and `requiresRestart` must be booleans when you set them.
+- `enabledByDefault`, `required` and `requiresRestart` must be booleans when you set them.
+- A `required` plugin is always on. The loader ignores a saved off state and rejects requests to disable it.
 - Each setting needs a `label`, and a `default` that is a string, number or boolean.
 - A plugin cannot share an id with another plugin.
 
