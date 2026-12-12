@@ -327,7 +327,7 @@ function installRedvern(file, relaunch = true) {
   log(`Starting the Redvern update from ${file}.`);
   const env = { ...process.env, REDVERN_SILENT: "1" };
   if (relaunch) env.REDVERN_RELAUNCH = "1";
-  const child = spawn(file, [], { env, detached: true, stdio: "ignore", windowsHide: false });
+  const child = spawn(file, [], { env, detached: true, stdio: "ignore", windowsHide: true });
   child.unref();
   return child;
 }
