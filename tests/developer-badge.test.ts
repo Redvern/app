@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Window } from "happy-dom";
-import plugin from "../src/plugins/developer-badge/index";
+import { startDeveloperBadge } from "../src/core/developerBadge";
 
 const BADGE = ".fm-developer-badge";
 const DEV = "373554193870360576";
 const OTHER_DEV = "388114701084528640";
 
 let window: Window;
+let stopBadge: (() => void) | undefined;
 
 function render(html: string): void {
+  stopBadge?.();
   window = new Window({ url: "https://flackle.com/app" });
   Object.assign(globalThis, {
     window,
@@ -20,19 +22,7 @@ function render(html: string): void {
     MutationObserver: window.MutationObserver
   });
   window.document.body.innerHTML = html;
-  const all = (selector: string): HTMLElement[] =>
-    Array.from(window.document.querySelectorAll(selector)) as unknown as HTMLElement[];
-  const observe = (selector: string, apply: (node: HTMLElement) => void | (() => void)) => {
-    const observer = new window.MutationObserver(() => {
-      for (const node of all(selector)) apply(node);
-    });
-    observer.observe(window.document.body, { childList: true, subtree: true });
-    for (const node of all(selector)) apply(node);
-    return () => observer.disconnect();
-  };
-  const api = { observe };
-  const resources = { style: () => {}, add: () => {} };
-  plugin.start({ api, resources } as never);
+  stopBadge = startDeveloperBadge();
 }
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 30));

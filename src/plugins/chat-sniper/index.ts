@@ -47,12 +47,8 @@ const placement = (parent: HTMLElement, id: string): { anchor: string; side: "be
 };
 
 export default {
-  id: "chat-sniper",
-  name: "Chat sniper",
-  description: "Keeps deleted messages in the chat, in red, so you can still read them.",
-  version: "2.4.0",
-  author: "redvern",
-  tags: ["Chat", "Privacy"],
+  id: "chat-sniper", name: "Chat sniper", description: "Keeps deleted messages in the chat, in red, so you can still read them.",
+  version: "2.4.0", author: "redvern", tags: ["Chat", "Privacy"],
   enabledByDefault: false,
   settings: {
     limit: { label: "Messages to keep", default: 12 },

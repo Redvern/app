@@ -9,6 +9,7 @@ import { log } from "./utils/logger";
 import { Extensions } from "./api/extensions";
 import { Themes } from "./core/themes";
 import { mobileMode } from "./core/mobileMode";
+import { startDeveloperBadge } from "./core/developerBadge";
 import { Resources } from "./core/resources";
 export type Call = <T = void>(method: string, payload: unknown, timeout?: number) => Promise<T>;
 export function bootstrap(config: BootstrapConfig, send: (request: {
@@ -69,6 +70,7 @@ export function bootstrap(config: BootstrapConfig, send: (request: {
   const stopAccountMenu = startAccountMenu();
   let stopped = false;
   let release: (() => void) | undefined;
+  let stopBadge: (() => void) | undefined;
   const handle: RuntimeHandle = {
     ready: false,
     version: config.version,
@@ -95,6 +97,7 @@ export function bootstrap(config: BootstrapConfig, send: (request: {
       await initialization.catch(error => log("core", "Stopping incomplete initialization", error));
       await manager.shutdown();
       await mobile.dispose();
+      stopBadge?.();
       stopAccountMenu();
       await customCss.remove();
       await themes.dispose();
@@ -120,6 +123,11 @@ export function bootstrap(config: BootstrapConfig, send: (request: {
     if (!document.body) await new Promise<void>(resolve => document.addEventListener("DOMContentLoaded", () => resolve(), {
       once: true
     }));
+    try {
+      stopBadge = startDeveloperBadge();
+    } catch (error) {
+      log("core", "Developer badge failed", error);
+    }
     await themes.apply();
     await customCss.apply();
     if (!document.querySelector('button[aria-label="Settings"]')) await new Promise<void>(resolve => {

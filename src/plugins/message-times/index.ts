@@ -2,12 +2,8 @@ import type { Plugin } from "../../api/types";
 import { ago, parseTime, readRow } from "../helpers";
 
 export default {
-  id: "message-times",
-  name: "Message times",
-  description: "Hover a message to see when it was sent, and how long ago that was.",
-  version: "1.0.0",
-  author: "redvern",
-  tags: ["Chat"],
+  id: "message-times", name: "Message times", description: "Hover a message to see when it was sent, and how long ago that was.",
+  version: "1.0.0", author: "redvern", tags: ["Chat"],
   enabledByDefault: false,
   settings: {
     relative: { label: "Add how long ago", default: true }

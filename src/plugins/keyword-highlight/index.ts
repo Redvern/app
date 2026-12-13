@@ -2,12 +2,8 @@ import type { Plugin } from "../../api/types";
 import { readRow } from "../helpers";
 
 export default {
-  id: "keyword-highlight",
-  name: "Keyword highlight",
-  description: "Puts a coloured bar on messages that use your words.",
-  version: "1.0.0",
-  author: "redvern",
-  tags: ["Chat"],
+  id: "keyword-highlight", name: "Keyword highlight", description: "Puts a coloured bar on messages that use your words.",
+  version: "1.0.0", author: "redvern", tags: ["Chat"],
   enabledByDefault: false,
   settings: {
     words: { label: "Words, separated by commas", default: "urgent, meeting" },

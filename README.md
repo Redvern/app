@@ -12,6 +12,7 @@ few extra bits.
   [`src/plugins/README.md`](src/plugins/README.md)
 - themes and quickcss, without touching flackles files
 - settings panel inside flackle, a command palette and a toolbox button
+- the redvern developer badge next to developer names, always on with no switch
 - the redvern mark in the app, on the flackle window in the taskbar, and on the flackle shortcuts
 - a join button for the flackle server, top of the redvern settings
 - browser extention and userscript build from the same code

@@ -14,9 +14,9 @@ const bridge: Bridge = {
 
 function requiredPlugin(start: () => void): Plugin {
   return {
-    id: "developer-badge",
-    name: "Developer badge",
-    description: "Shows the Redvern developer badge next to the Redvern developers' names.",
+    id: "required-demo",
+    name: "Required demo",
+    description: "A fixture for the required plugin behavior.",
     version: "1.1.5",
     author: "redvern",
     tags: ["Chat"],
@@ -42,7 +42,7 @@ test("starts a required plugin when the saved state says off", async () => {
     starts += 1;
   }));
   await manager.initialize();
-  const state = manager.status().find(entry => entry.id === "developer-badge")!;
+  const state = manager.status().find(entry => entry.id === "required-demo")!;
   assert.equal(starts, 1);
   assert.equal(state.enabled, true);
   assert.equal(state.active, true);
@@ -54,8 +54,8 @@ test("refuses to disable a required plugin", async () => {
     starts += 1;
   }));
   await manager.initialize();
-  await assert.rejects(manager.setEnabled("developer-badge", false), /always on/i);
-  const state = manager.status().find(entry => entry.id === "developer-badge")!;
+  await assert.rejects(manager.setEnabled("required-demo", false), /always on/i);
+  const state = manager.status().find(entry => entry.id === "required-demo")!;
   assert.equal(starts, 1);
   assert.equal(state.enabled, true);
   assert.equal(state.active, true);
