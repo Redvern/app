@@ -1,98 +1,122 @@
-/* redvern: flackle's dark shell, red edge. */
+/* redvern: a red-black shell with the logo's crimson on every edge. */
 
 :root {
-    --ui-layer-rail: #030308 !important;
-    --ui-layer-frame: #08080b !important;
-    --ui-layer-shell: #0d0d0f !important;
-    --ui-layer-content: #0f0f14 !important;
-    --ui-layer-raised: #14141b !important;
-    --ui-layer-nested: #17171d !important;
-    --ui-layer-bar: #1a1a21 !important;
-    --ui-layer-chip: #23232c !important;
-    --ui-layer-bar-elevated: #2d2d39 !important;
-    --ui-chrome-border: #1a1a21 !important;
-    --ui-layer-modal-footer: #0e0e10 !important;
-    --ui-layer-modal-choice-hover: #1c1c22 !important;
-    --ui-layer-tooltip-elevated: #28282f !important;
-    --stats-chrome-bg: #0d0d0f !important;
-    --ui-text-accent: #ef5252 !important;
-    --ui-accent-hover: #ff6b6b !important;
-    --v2-button-brand-bg: #ef5252 !important;
-    --v2-button-primary-bg: #ef5252 !important;
+    --rv-red: #ff4a44;
+    --rv-red-strong: #ff3b3b;
+    --rv-red-deep: #d92f2a;
+    --rv-red-hover: #ff5a52;
+    --rv-red-line: rgba(255, 59, 59, .16);
+    --rv-red-soft: rgba(255, 59, 59, .22);
+    --rv-red-wash: rgba(255, 59, 59, .09);
+
+    --ui-layer-rail: #090203 !important;
+    --ui-layer-frame: #0d0405 !important;
+    --ui-layer-shell: #110506 !important;
+    --ui-layer-content: #150608 !important;
+    --ui-layer-raised: #1d080b !important;
+    --ui-layer-nested: #23090d !important;
+    --ui-layer-bar: #270b0f !important;
+    --ui-layer-chip: #341016 !important;
+    --ui-layer-bar-elevated: #3e141a !important;
+    --ui-chrome-border: var(--rv-red-line) !important;
+    --ui-layer-modal-footer: #110506 !important;
+    --ui-layer-modal-choice-hover: #23090d !important;
+    --ui-layer-tooltip-elevated: #2c0d12 !important;
+    --stats-chrome-bg: #110506 !important;
+    --ui-text-accent: var(--rv-red) !important;
+    --ui-accent-hover: #ff6b63 !important;
+    --ui-text-link: #ff8b83 !important;
+    --ui-text-mention: #ff736b !important;
+    --ui-text-danger: #ff8a3d !important;
+    --ui-danger-bg: rgba(255, 138, 61, .16) !important;
+    --v2-button-brand-bg: var(--rv-red-deep) !important;
+    --v2-button-primary-bg: var(--rv-red-deep) !important;
     --v2-button-radius: 10px !important;
-    --v2-switch-track-on: #ef5252 !important;
-    --v2-slider-fill: #ef5252 !important;
-    --v2-input-focus-ring: rgba(239, 82, 82, .38);
+    --v2-button-secondary-bg: #2a0d11 !important;
+    --v2-switch-track-on: var(--rv-red) !important;
+    --v2-switch-track-off: #3a1218 !important;
+    --v2-slider-fill: var(--rv-red) !important;
+    --v2-input-focus-ring: rgba(255, 59, 59, .42);
 }
 
 html, body {
-    background: #08080b !important;
+    background: #0b0304 !important;
 }
 
-/* The rail keeps Flackle's dark edge and gets a little red light at the top. */
+/* The rail keeps the dark edge, with a red light at the top and a red seam. */
 .relative.flex.shrink-0.h-full.bg-ui-rail,
 .bg-ui-rail.w-\[78px\],
 .fixed.top-0.z-9999.bg-ui-rail {
     background:
-        linear-gradient(180deg, rgba(239, 82, 82, .10), transparent 15%),
-        #030308 !important;
-    border-right: 1px solid #1a1a21 !important;
+        linear-gradient(180deg, var(--rv-red-soft), transparent 18%),
+        #090203 !important;
+    border-right: 1px solid rgba(255, 59, 59, .14) !important;
 }
 
-/* The panes stay the dark Flackle surfaces. */
+/* The panes move from neutral grey to a warm red-black. */
 .w-72.h-full .bg-ui-shell.border-l,
 .w-68 > .bg-ui-content.border-l {
-    background-color: #0d0d0f !important;
-    border-color: #1a1a21 !important;
+    background-color: #110506 !important;
+    border-color: rgba(255, 59, 59, .12) !important;
 }
 
-/* The active channel is a Flackle row with a red edge. */
-.group[class*="SidebarItem_item__"][data-sidebar-active="true"],
-a[class*="SidebarItem_item__"][data-sidebar-active="true"],
-button[class*="SidebarItem_item__"][data-sidebar-active="true"] {
-    background: rgba(239, 82, 82, .12) !important;
+/* The active channel is a red row with a solid red edge. Flackle renders the row
+   as a div, an anchor or a button, so the selector must match all three. */
+[class*="SidebarItem_item__"][data-sidebar-active="true"] {
+    background: var(--rv-red-soft) !important;
     color: #fff !important;
-    box-shadow: inset 2px 0 0 #ef5252 !important;
-    border-radius: 6px !important;
+    box-shadow: inset 3px 0 0 var(--rv-red-strong) !important;
+    border-radius: 8px !important;
 }
 
-/* The chat header keeps its Flackle bar and gets a red hairline. */
+[class*="SidebarItem_item__"]:not([data-sidebar-active="true"]):hover {
+    background: var(--rv-red-wash) !important;
+}
+
+/* The chat header keeps its bar and gets a red hairline and a red wash. */
 .flex.flex-col.h-full > .relative.z-10.shrink-0.h-13 {
-    background: #0f0f14 !important;
-    border-bottom: 1px solid rgba(239, 82, 82, .28) !important;
+    background:
+        linear-gradient(180deg, rgba(255, 59, 59, .06), transparent 75%),
+        #150608 !important;
+    border-bottom: 1px solid rgba(255, 59, 59, .32) !important;
 }
 
 .bg-ui-content.border-t > .flex.flex-col.h-full > .shrink-0.h-13:first-child {
-    border-bottom-color: rgba(239, 82, 82, .28) !important;
+    border-bottom-color: rgba(255, 59, 59, .32) !important;
 }
 
-/* The composer stays Flackle's raised box with a red hairline. */
+/* The composer is a raised red-black box with a red hairline. */
 [data-chat-compose] {
-    background: #0f0f14 !important;
+    background: #150608 !important;
 }
 
 [class*="EditComposer_surface__"],
 [data-compose-surface] {
-    background: #14141b !important;
-    border: 1px solid rgba(239, 82, 82, .3) !important;
+    background: #1d080b !important;
+    border: 1px solid rgba(255, 59, 59, .34) !important;
     border-radius: 16px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .32), 0 0 0 1px rgba(255, 59, 59, .06), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
 }
 
 /* Accent controls. */
 .bg-ui-accent {
-    background-color: #ef5252 !important;
+    background-color: var(--rv-red-deep) !important;
     color: #fff !important;
 }
 
 .hover\:bg-ui-accent-hover:hover {
-    background-color: #ff6b6b !important;
+    background-color: var(--rv-red-hover) !important;
+}
+
+.bg-\[\#EF5252\],
+.\!bg-\[\#EF5252\] {
+    background-color: var(--rv-red-deep) !important;
 }
 
 a[class*="V2Button_root__"],
 button[class*="V2Button_root__"] {
-    --v2-button-brand-bg: #ef5252 !important;
-    --v2-button-primary-bg: #ef5252 !important;
+    --v2-button-brand-bg: var(--rv-red-deep) !important;
+    --v2-button-primary-bg: var(--rv-red-deep) !important;
     --v2-button-radius: 10px !important;
 }
 
@@ -103,17 +127,17 @@ html.fm-mobile .fm-mobile-button {
 }
 
 html.fm-mobile .fm-mobile-button:active {
-    background: rgba(239, 82, 82, .14);
+    background: var(--rv-red-soft);
     color: #fff;
 }
 
 html.fm-mobile .fm-mobile-scrim {
-    background: #050507;
+    background: #080203;
 }
 
 /* Selection and scrollbars. */
 ::selection {
-    background: rgba(239, 82, 82, .35);
+    background: rgba(255, 59, 59, .4);
 }
 
 * {

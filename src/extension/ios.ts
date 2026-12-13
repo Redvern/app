@@ -7,11 +7,12 @@ import { translateText } from "../shared/translate";
 import { version } from "../shared/version";
 import { defaults, validateSettings } from "../settings/schema";
 
-// The iOS shell keeps its own phone layout in MobileMode.js and loads this
-// bundle for the mods. Settings live in WebKit local storage for flackle.com,
-// so plugins, themes and QuickCSS survive an app restart.
+// The mobile shells keep their own phone layout in MobileMode.js and load this
+// bundle for the mods. Settings live in the web view's local storage for
+// flackle.com, so plugins, themes and QuickCSS survive an app restart.
 const KEY = "redvern.settings";
 const THEME_FLAG = "redvern.theme.v2";
+const android = (window as Window & { __REDVERN_ANDROID__?: boolean }).__REDVERN_ANDROID__ === true;
 
 function stored(): unknown {
   try {
@@ -67,7 +68,7 @@ if (location.origin === "https://flackle.com" && window.top === window) {
     binding: "",
     settings: initial(),
     mobileMode: false,
-    runtime: "iOS WebView"
+    runtime: android ? "Android WebView" : "iOS WebView"
   };
   const bridge: Bridge = {
     save: async settings => {

@@ -21,16 +21,6 @@ foreach ($folder in $folders) {
     $found++
     Write-Output "Updated $plain"
 }
-$startup = [Environment]::GetFolderPath('Startup')
-if ($startup -and (Test-Path $startup)) {
-    $link = Join-Path $startup 'Redvern.lnk'
-    $entry = $shell.CreateShortcut($link)
-    $entry.TargetPath = $wscript
-    $entry.Arguments = '"' + $vbs + '"'
-    $entry.WorkingDirectory = $root
-    if (Test-Path $icon) { $entry.IconLocation = "$icon,0" }
-    $entry.Description = 'Start Flackle with Redvern'
-    $entry.Save()
-    Write-Output "Startup $link"
-}
+# The installed launcher writes the Startup entry (watch.vbs). This script must
+# not touch it, or the dev starter would run beside the installed host.
 if ($found -eq 0) { throw 'No Flackle shortcut found. Run the starter once first.' }

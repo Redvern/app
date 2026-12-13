@@ -26,7 +26,7 @@ export default {
   version: "1.1.5",
   author: "redvern",
   tags: ["Chat"],
-  required: true,
+  enabledByDefault: false,
   start({ api, resources }) {
     resources.style(`
       .${BADGE} { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 4px; vertical-align: -4px; cursor: default; }

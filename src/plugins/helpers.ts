@@ -44,3 +44,20 @@ export function ago(date: Date): string {
 }
 
 export const messageRows = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>("[data-message-id]")];
+
+export function readStore<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeStore(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage can be full or disabled. The plugin keeps working in memory.
+  }
+}
