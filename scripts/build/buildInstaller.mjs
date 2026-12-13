@@ -12,7 +12,7 @@ const output = join(root, "release");
 
 if (process.platform !== "win32") throw new Error("The installer only builds on Windows.");
 const version = JSON.parse(readFileSync(join(dist, "redvern.json"), "utf8")).version;
-const files = ["redvern.mjs", "launch.vbs", "watch.vbs", "focus.ps1", "accounts.mjs", "secrets.mjs", "dpapi.ps1", "seticon.exe", "redvern.ico", "renderer.js", "redvern.json"];
+const files = ["redvern.mjs", "launch.vbs", "watch.vbs", "focus.ps1", "accounts.mjs", "secrets.mjs", "dpapi.ps1", "redvern.ico", "renderer.js", "redvern.json"];
 for (const name of files) {
   if (!existsSync(join(dist, name))) throw new Error(`Missing dist/${name}. Run pnpm build first.`);
 }

@@ -19,16 +19,22 @@ function string(line, key) {
 }
 export function parsePlugin(source) {
   const lines = source.split(/\r?\n/);
-  const at = lines.findIndex(line => ["id", "name", "description"].every(key => string(line, key) !== null));
+  const at = lines.findIndex(line => /^\s*export default\s*\{/.test(line));
   if (at === -1) return null;
-  const meta = lines[at + 1] ?? "";
-  const list = meta.split("tags: [")[1]?.split("]")[0];
+  const end = lines.findIndex((line, index) => index > at && /^\s*(?:async\s+)?start\s*\(/.test(line));
+  const metadata = lines.slice(at, end === -1 ? at + 100 : end).join("\n");
+  const fields = Object.fromEntries(["id", "name", "description", "version", "author"].map(key => {
+    const line = metadata.split(/\r?\n/).find(entry => new RegExp(`(?:^|[,\\s{])${key}:\\s*\"`).test(entry));
+    return [key, line ? string(line, key) : null];
+  }));
+  if (!["id", "name", "description"].every(key => fields[key] !== null)) return null;
+  const list = metadata.match(/tags:\s*\[([^\]]*)\]/)?.[1];
   return {
-    id: string(lines[at], "id"),
-    name: string(lines[at], "name"),
-    description: string(lines[at], "description"),
-    version: string(meta, "version"),
-    author: string(meta, "author"),
+    id: fields.id,
+    name: fields.name,
+    description: fields.description,
+    version: fields.version,
+    author: fields.author,
     tags: list === undefined ? [] : list.split(",").map(tag => tag.trim().replace(/^"+|"+$/g, "")).filter(Boolean)
   };
 }
@@ -38,7 +44,13 @@ export async function buildManifest(directory, commit) {
     withFileTypes: true
   })) {
     if (!entry.isDirectory()) continue;
-    const plugin = parsePlugin(await readFile(resolve(directory, entry.name, "index.ts"), "utf8"));
+    let source;
+    try {
+      source = await readFile(resolve(directory, entry.name, "index.ts"), "utf8");
+    } catch {
+      continue;
+    }
+    const plugin = parsePlugin(source);
     if (plugin) plugins.push(plugin);else console.warn(`plugin ${entry.name} has no readable id/name/description line`);
   }
   if (!plugins.length) throw new Error("No plugins could be read, refusing to write an empty plugins.json");

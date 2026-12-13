@@ -1,0 +1,11 @@
+:root {
+  --ui-layer-rail: #1a0d08 !important; --ui-layer-frame: #24110a !important; --ui-layer-shell: #30170d !important;
+  --ui-layer-content: #29140c !important; --ui-layer-raised: #3b1e11 !important; --ui-layer-nested: #4a2717 !important;
+  --ui-layer-bar: #351a0e !important; --ui-layer-chip: #542c19 !important; --ui-layer-bar-elevated: #663820 !important;
+  --ui-chrome-border: rgba(255, 190, 125, .12) !important; --ui-text-accent: #ffad66 !important; --ui-accent-hover: #ffd0a1 !important;
+  --ui-text-link: #ffbd82 !important; --ui-text-mention: #ffc27d !important; --v2-button-brand-bg: #c45b22 !important;
+  --v2-button-primary-bg: #c45b22 !important; --v2-switch-track-on: #d66b2e !important; --v2-slider-fill: #d66b2e !important;
+}
+html, body { background: #1a0d08 !important; }
+.bg-ui-accent { background-color: #c45b22 !important; }
+::selection { background: rgba(255, 173, 102, .3); }

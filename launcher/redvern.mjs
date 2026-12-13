@@ -536,8 +536,7 @@ function find(name) {
   return null;
 }
 
-// Flackle owns the taskbar button, so Redvern swaps the icon on its window.
-// seticon.exe stays alive to keep the icon handles valid while the window is open.
+// Stop the taskbar icon helper left by older Redvern installs.
 function iconHostPid() {
   try {
     return Number(readFileSync(iconPidFile, "utf8")) || 0;
@@ -563,9 +562,7 @@ function stopIcon() {
   rmSync(iconPidFile, { force: true });
 }
 
-// Flackle's own shortcuts keep Flackle's icon when the app is closed. Point them
-// at the Redvern icon, so the desktop, the Start menu and a pinned taskbar button
-// match the open window. The target is left alone.
+// Repair legacy Flackle shortcuts and explicitly retain Flackle's executable icon.
 function shortcutRoots() {
   const user = process.env.USERPROFILE ?? "";
   const appData = process.env.APPDATA ?? "";
@@ -579,19 +576,16 @@ function shortcutRoots() {
   ].filter(folder => folder && existsSync(folder));
 }
 
-function setShortcutIcons(restore = false) {
+function setShortcutIcons() {
   const roots = shortcutRoots();
   if (!roots.length) return;
-  const oldIcon = join(installed, "redvern.ico");
-  const newIcon = restore ? flackleExe : oldIcon;
-  if (!restore && !existsSync(newIcon)) return;
+  const newIcon = flackleExe;
+  if (!existsSync(newIcon)) return;
   const file = join(data, "shortcut-icons.vbs");
   const lines = [
     'Set fso = CreateObject("Scripting.FileSystemObject")',
     'Set shell = CreateObject("WScript.Shell")',
     `icon = "${newIcon}"`,
-    `old = "${oldIcon}"`,
-    `mode = "${restore ? "clear" : "set"}"`,
     "seen = 0",
     "changed = 0",
     "Sub Test(path)",
@@ -603,9 +597,6 @@ function setShortcutIcons(restore = false) {
     "  current = LCase(link.IconLocation)",
     "  If Err.Number <> 0 Then Err.Clear : Exit Sub",
     "  match = False",
-    "  If mode = \"clear\" Then",
-    "    match = (current = LCase(old & \",0\"))",
-    "  Else",
     `    legacy = LCase(link.TargetPath & " " & link.Arguments)`,
     `    stale = (InStr(legacy, "\\jewckle\\") > 0) And (InStr(legacy, "launch.vbs") > 0)`,
     "    If stale Then",
@@ -624,7 +615,6 @@ function setShortcutIcons(restore = false) {
     "      End If",
     "      If own Then match = (current <> LCase(icon & \",0\"))",
     "    End If",
-    "  End If",
     "  seen = seen + 1",
     "  If match Then",
     "    link.IconLocation = icon & \",0\"",
@@ -652,28 +642,13 @@ function setShortcutIcons(restore = false) {
     const text = String(result.stdout ?? "").trim();
     if (result.status !== 0) log(`Could not update the Flackle shortcut icons: ${`${text}${result.stderr ?? ""}`.trim()}`);
     else if (text) log(`Flackle shortcut icons: ${text}.`);
-    if (!restore && text.includes("changed 0")) return;
+    if (text.includes("changed 0")) return;
     // Explorer caches shortcut icons, so ask it to read them again.
     spawnSync(join(process.env.WINDIR ?? "C:\\Windows", "System32", "ie4uinit.exe"), ["-show"], { windowsHide: true, timeout: 15000 });
   } catch (error) {
     log(`Could not update the Flackle shortcut icons: ${error?.message ?? error}`);
   } finally {
     rmSync(file, { force: true });
-  }
-}
-
-function applyWindowIcon() {
-  const exe = find("seticon.exe");
-  const ico = find("redvern.ico");
-  if (!exe || !ico) return;
-  if (iconAlive(iconHostPid())) return;
-  try {
-    const child = spawn(exe, [ico, iconPidFile], { cwd: launcherDir, detached: true, stdio: "ignore", windowsHide: true });
-    child.unref();
-    writeFileSync(iconPidFile, String(child.pid));
-    log("Put the Redvern icon on the Flackle window.");
-  } catch (error) {
-    log(`Could not set the taskbar icon: ${error?.message ?? error}`);
   }
 }
 
@@ -744,7 +719,7 @@ async function install(payload) {
 function uninstall() {
   killApp();
   stopIcon();
-  setShortcutIcons(true);
+  setShortcutIcons();
   const pid = watcherPid();
   if (pid && alive(pid)) spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true });
   setStartup(false);
@@ -1192,7 +1167,9 @@ async function serve(target) {
     }
   }
 
-  applyWindowIcon();
+  // Keep Flackle's own taskbar/window icon. Older installs may still have the
+  // Redvern icon helper running, so stop that legacy helper when attaching.
+  stopIcon();
   await onLoad();
   writeFileSync(runtimeFile, JSON.stringify({ role: "watch", port, launcherPid: process.pid, version: version(), hostVersion: hostVersion(), startedAt: new Date().toISOString() }, null, 2));
   log(`Attached to ${target.url}.`);
@@ -1268,6 +1245,7 @@ async function watch() {
   };
   await applyIfIdle();
   hostArguments(true);
+  // Restore any shortcuts changed by older versions and leave Flackle's icon.
   setShortcutIcons();
   log(`Waiting for Flackle on port ${port}.`);
   const check = async () => {

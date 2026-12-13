@@ -7,6 +7,12 @@ import forest from "../themes/forest.css";
 import rose from "../themes/rose.css";
 import sand from "../themes/sand.css";
 import compact from "../themes/compact.css";
+import ocean from "../themes/ocean.css";
+import lavender from "../themes/lavender.css";
+import amoled from "../themes/amoled.css";
+import paper from "../themes/paper.css";
+import ember from "../themes/ember.css";
+import sakura from "../themes/sakura.css";
 export const REDVERN_THEME_ID = "preset-redvern";
 export const presets = [{
   id: REDVERN_THEME_ID,
@@ -36,11 +42,27 @@ export const presets = [{
   id: "preset-compact",
   name: "Compact",
   css: compact
+}, {
+  id: "preset-ocean", name: "Ocean", css: ocean
+}, {
+  id: "preset-lavender", name: "Lavender", css: lavender
+}, {
+  id: "preset-amoled", name: "AMOLED", css: amoled
+}, {
+  id: "preset-paper", name: "Paper", css: paper
+}, {
+  id: "preset-ember", name: "Ember", css: ember
+}, {
+  id: "preset-sakura", name: "Sakura", css: sakura
 }];
 export class Themes {
   constructor(private readonly store: SettingsStore, private readonly bridge: Bridge) {}
   async apply(): Promise<void> {
-    await this.bridge.style("themes", this.store.value.themes.filter(theme => theme.enabled).map(theme => presets.find(preset => preset.id === theme.id)?.css ?? theme.css).join("\n"));
+    const enabled = this.store.value.themes.filter(theme => theme.enabled);
+    const preset = [...enabled].reverse().find(theme => presets.some(entry => entry.id === theme.id));
+    const imported = enabled.filter(theme => !presets.some(entry => entry.id === theme.id));
+    const css = [preset && presets.find(entry => entry.id === preset.id)?.css, ...imported.map(theme => theme.css)].filter(Boolean).join("\n");
+    await this.bridge.style("themes", css);
   }
   async importFile(file: File): Promise<void> {
     if (!file.name.toLowerCase().endsWith(".css") || file.size > 524288) throw new Error("Choose a CSS theme up to 512 KiB");
@@ -59,6 +81,7 @@ export class Themes {
     const preset = presets.find(entry => entry.id === id);
     if (!preset) throw new Error("Preset not found");
     await this.store.update(settings => {
+      for (const theme of settings.themes) if (presets.some(preset => preset.id === theme.id)) theme.enabled = theme.id === id;
       if (!settings.themes.some(theme => theme.id === id)) settings.themes.push({
         ...preset,
         enabled: true
@@ -70,6 +93,9 @@ export class Themes {
     await this.store.update(settings => {
       const theme = settings.themes.find(entry => entry.id === id);
       if (!theme) throw new Error("Theme not found");
+      if (enabled && presets.some(preset => preset.id === id)) {
+        for (const entry of settings.themes) if (presets.some(preset => preset.id === entry.id)) entry.enabled = false;
+      }
       theme.enabled = enabled;
     });
     await this.apply();

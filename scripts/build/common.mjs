@@ -1,7 +1,7 @@
 import "../checkNodeVersion.js";
 import { context, transform } from "esbuild";
 import { execFileSync } from "node:child_process";
-import { readFile, readdir } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 export const header = (await readFile(new URL("../header-new.txt", import.meta.url), "utf8")).trim();
 export const pkg = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8"));
@@ -19,7 +19,7 @@ const git = (...args) => {
 if (git("rev-parse", "--is-shallow-repository") === "true") throw new Error("Shallow clone: the build number comes from the commit count, so fetch the full history first");
 const count = git("rev-list", "--count", "HEAD");
 const [major, minor] = pkg.version.split(".");
-export const VERSION = /^\d+$/.test(count) ? `${major}.${minor}.${count}` : pkg.version;
+export const VERSION = process.env.FM_BUILD_VERSION || (/^\d+$/.test(count) ? `${major}.${minor}.${count}` : pkg.version);
 export const gitHash = process.env.FM_COMMIT || git("rev-parse", "--short", "HEAD");
 export const define = {
   FM_VERSION: JSON.stringify(VERSION)
@@ -48,9 +48,16 @@ export const pluginsPlugin = {
       namespace: "fm"
     }, async () => {
       const directory = resolve("src/plugins");
-      const entries = (await readdir(directory, {
+      const candidates = (await readdir(directory, {
         withFileTypes: true
       })).filter(entry => entry.isDirectory()).sort((a, b) => a.name.localeCompare(b.name));
+      const entries = [];
+      for (const entry of candidates) {
+        try {
+          await access(resolve(directory, entry.name, "index.ts"));
+          entries.push(entry);
+        } catch {}
+      }
       const paths = entries.map(entry => resolve(directory, entry.name, "index.ts"));
       return {
         contents: paths.map((path, index) => `import p${index} from ${JSON.stringify(path)};`).join("\n") + `\nexport default [${paths.map((_, index) => `p${index}`).join(",")}];`,

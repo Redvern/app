@@ -1,0 +1,14 @@
+:root {
+  color-scheme: light;
+  --ui-layer-rail: #e9edf2 !important; --ui-layer-frame: #f3f5f8 !important; --ui-layer-shell: #fff !important;
+  --ui-layer-content: #fff !important; --ui-layer-raised: #f1f4f7 !important; --ui-layer-nested: #e8edf2 !important;
+  --ui-layer-bar: #f5f7f9 !important; --ui-layer-chip: #e4eaf0 !important; --ui-layer-bar-elevated: #d9e1e9 !important;
+  --ui-chrome-border: rgba(23, 35, 50, .14) !important; --ui-text-primary: #172332 !important; --ui-text-secondary: #425466 !important;
+  --ui-text-muted: #637487 !important; --ui-text-faint: #8795a4 !important; --ui-text-placeholder: #8795a4 !important;
+  --ui-text-subtle: #637487 !important; --ui-text-accent: #1769aa !important; --ui-accent-hover: #0d528a !important;
+  --ui-text-link: #1769aa !important; --ui-text-mention: #1769aa !important; --v2-button-brand-bg: #1769aa !important;
+  --v2-button-primary-bg: #1769aa !important; --v2-button-secondary-bg: #e4eaf0 !important; --v2-switch-track-on: #1769aa !important;
+  --v2-slider-fill: #1769aa !important;
+}
+html, body { color-scheme: light; background: #f3f5f8 !important; }
+.bg-ui-accent { background-color: #1769aa !important; color: white !important; }
