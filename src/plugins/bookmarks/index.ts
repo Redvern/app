@@ -1,17 +1,6 @@
 import type { Plugin } from "../../api/types";
-import { readRow, readStore, writeStore } from "../helpers";
-
-interface Saved {
-  id: string;
-  author: string;
-  text: string;
-  path: string;
-  where: string;
-  at: number;
-}
-
-const KEY = "jw.bookmarks";
-const JUMP = "jw.bookmark-jump";
+import { readRow, writeStore } from "../helpers";
+import { BOOKMARKS_KEY, BOOKMARK_JUMP_KEY, readBookmarks } from "../../components/bookmarkPage";
 
 const channelLabel = (): string => {
   const active = document.querySelector<HTMLElement>('[class*="SidebarItem_item__"][data-sidebar-active="true"]')?.textContent;
@@ -33,7 +22,7 @@ export default {
   version: "1.0.0", author: "redvern", tags: ["Chat", "Utility"],
   enabledByDefault: false,
   start({ api, resources }) {
-    let items = readStore<Saved[]>(KEY, []).filter(item => item && typeof item.id === "string" && typeof item.text === "string");
+    let items = readBookmarks();
     let open = false;
 
     const button = make("button", "jw-bm-button");
@@ -90,7 +79,7 @@ export default {
           setOpen(false);
           if (location.pathname === item.path && flash(item.id)) return;
           try {
-            sessionStorage.setItem(JUMP, item.id);
+            sessionStorage.setItem(BOOKMARK_JUMP_KEY, item.id);
           } catch {
             // The jump still works when the message is on the current page.
           }
@@ -98,7 +87,7 @@ export default {
         });
         remove.addEventListener("click", () => {
           items = items.filter(entry => entry.id !== item.id);
-          writeStore(KEY, items);
+          writeStore(BOOKMARKS_KEY, items);
           render();
         });
         actions.append(go, remove);
@@ -113,6 +102,11 @@ export default {
     close.addEventListener("click", () => {
       setOpen(false);
     });
+    const syncBookmarks = (): void => {
+      items = readBookmarks();
+      render();
+    };
+    window.addEventListener("jw-bookmarks-change", syncBookmarks);
     const escape = (event: KeyboardEvent): void => {
       if (event.key === "Escape") setOpen(false);
     };
@@ -132,7 +126,7 @@ export default {
         }
         items.unshift({ id: info.id, author: info.author, text: info.text, path: location.pathname, where: channelLabel(), at: Date.now() });
         items = items.slice(0, 200);
-        writeStore(KEY, items);
+        writeStore(BOOKMARKS_KEY, items);
         render();
         api.notify("Saved to bookmarks.");
       }
@@ -167,9 +161,9 @@ export default {
     `);
     render();
     try {
-      const jump = sessionStorage.getItem(JUMP);
+      const jump = sessionStorage.getItem(BOOKMARK_JUMP_KEY);
       if (jump) {
-        sessionStorage.removeItem(JUMP);
+        sessionStorage.removeItem(BOOKMARK_JUMP_KEY);
         let tries = 0;
         const timer = window.setInterval(() => {
           tries += 1;
@@ -182,6 +176,7 @@ export default {
     }
     resources.add(() => {
       document.removeEventListener("keydown", escape);
+      window.removeEventListener("jw-bookmarks-change", syncBookmarks);
       button.remove();
       panel.remove();
     });
