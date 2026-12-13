@@ -10,7 +10,6 @@ import { createToolbox } from "./toolbox";
 import { SettingsIntegration } from "./settingsIntegration";
 import { openModal } from "./modal";
 import { pluginPage, pluginSettings } from "./pluginPage";
-import { bookmarksPage } from "./bookmarkPage";
 import { overviewPage } from "./overviewPage";
 import { CloudSync } from "../core/sync";
 import { createExternalQuickCss } from "./quickCssExternal";
@@ -75,12 +74,7 @@ export async function createSettingsPanel(manager: PluginManager, store: Setting
   };
   const render = (section: string): HTMLElement => {
     closeModal?.();
-    if (section === "plugins") return pluginPage(manager, run, openPluginSettings, pluginFilters, bridge.restart, () => {
-      closeModal?.();
-      closeModal = openModal(document.querySelector('[role="dialog"][aria-label="Settings"]') ?? document.body, "Bookmarks", bookmarksPage(), () => {
-        closeModal = undefined;
-      });
-    });
+    if (section === "plugins") return pluginPage(manager, run, openPluginSettings, pluginFilters, bridge.restart);
     if (section === "css" || section === "themes") return themePage(section, themes, customCss, store, run, external && (() => external.open()));
     if (section === "overview") return overviewPage(manager, store, customCss, config, {
       navigate: section => integration.activate(section),

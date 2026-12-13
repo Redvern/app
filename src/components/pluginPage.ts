@@ -10,7 +10,7 @@ interface PluginPageState {
   filter: string;
   tags: string[];
 }
-export function pluginPage(manager: PluginManager, run: RunAction, openSettings: (id: string) => void, state: PluginPageState, restart?: () => Promise<void>, openBookmarks?: () => void): HTMLElement {
+export function pluginPage(manager: PluginManager, run: RunAction, openSettings: (id: string) => void, state: PluginPageState, restart?: () => Promise<void>): HTMLElement {
   const root = element("div", "fm-page");
   root.append(heading("Plugins", "Client enhancements. Some changes require a restart."));
   const pending = element("section", "fm-restart");
@@ -100,7 +100,6 @@ export function pluginPage(manager: PluginManager, run: RunAction, openSettings:
     card.dataset.plugin = plugin.id;
     const head = element("div", "fm-plugin-head");
     const controls = element("div", "fm-plugin-controls");
-    if (plugin.id === "bookmarks" && openBookmarks) controls.append(button("View saved messages", openBookmarks, "fm-ghost"));
     if (plugin.settings && Object.keys(plugin.settings).length) controls.append(settingsCog(`Settings for ${plugin.name}`, () => openSettings(plugin.id)));
     if (required) {
       const alwaysOn = element("span", "fm-plugin-required", "Always on");

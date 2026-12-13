@@ -3,7 +3,7 @@
 Every folder in this directory is a plugin. The build makes a list of the folders here, so a
 plugin exists as soon as its folder has an `index.ts`.
 
-This copy ships with 91 plugins. Add your own or turn on what you need.
+This copy ships with 90 plugins. Add your own or turn on what you need.
 The Redvern developer badge is part of the app, not a plugin, so it always shows.
 Add a folder with an `index.ts` to create another plugin.
 Several plugins include code from Vackle by Xrm0s and contributors under GPL-3.0-or-later; their source attribution headers are retained.
