@@ -3,7 +3,7 @@
 Every folder in this directory is a plugin. The build makes a list of the folders here, so a
 plugin exists as soon as its folder has an `index.ts`.
 
-This copy ships with no plugins. Add your own.
+This copy ships with 29 plugins, all off by default. Add your own or turn on what you need.
 
 ## Make a plugin
 

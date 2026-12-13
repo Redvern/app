@@ -69,8 +69,9 @@ the release ships from three repos and the profile.
    commit count, so build after the commit.
 2. tag `v<version>` and push the tag. put the setup, `Redvern.user.js` and the extension zip on the
    github release.
-3. in `Jewckle/android`, bump `versionCode` and `versionName` in `app/build.gradle`, then push `main`.
-   the workflow builds the apk and publishes the release.
+3. in `Jewckle/android`, copy `dist/RedvernMods.js` to `app/src/main/assets/RedvernMods.js`,
+   bump `versionCode` and `versionName` in `app/build.gradle`, then push `main`. the workflow
+   checks the bundle for every plugin, builds the apk and publishes the release.
 4. in `Jewckle/ios`, run `npm run buildIos` in `Jewckle/app` and copy `dist/RedvernMods.js` to
    `Redvern/RedvernMods.js`, bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
    `Redvern.xcodeproj/project.pbxproj`, then push `main`. the workflow builds the ipa and publishes
